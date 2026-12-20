@@ -386,7 +386,7 @@ export default function CatalogAdminModal({
     setProcessingClaimId(claim.id);
     setClaimStatusNotice(null);
     try {
-      const result = await approvePaymentClaim(claim.id, 'Admin (fetecart@gmail.com)', getStoredPassword());
+      const result = await approvePaymentClaim(claim.id, 'Admin (support@nextclasses.in)', getStoredPassword());
       if (result.success && result.account) {
         setClaimStatusNotice(`✓ Approved! Generated Credentials for ${claim.studentName} (@${result.account.username}). Study materials unlocked!`);
         loadClaimsData();

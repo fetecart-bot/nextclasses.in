@@ -209,7 +209,7 @@ export default function PolicyModal({
                     <p><strong className="text-white">Business Entity:</strong> Fetecart Store (Nextclasses.in)</p>
                     <p><strong className="text-white">Official Office:</strong> Pattukulangara, Puduruthi, Thrissur, Kerala, India - 680623</p>
                     <p><strong className="text-white">Customer Support Phone:</strong> +91 87921 34951</p>
-                    <p><strong className="text-white">Official Email:</strong> support@nextclasses.in / fetecart@gmail.com</p>
+                    <p><strong className="text-white">Official Email:</strong> support@nextclasses.in</p>
                     <p><strong className="text-white">Authorized Domain:</strong> www.nextclasses.in</p>
                   </div>
                 </div>
@@ -316,7 +316,7 @@ export default function PolicyModal({
                 <div>
                   <h5 className="font-bold text-white text-sm mb-1.5">3. Non-Delivery or Access Issues</h5>
                   <p className="text-neutral-400">
-                    If you do not receive access credentials or download links within 1 hour of payment, please check your Spam/Junk email folder. Alternatively, you may contact our customer support team immediately at <strong className="text-white">fetecart@gmail.com</strong> or message our WhatsApp helpline at <a href="https://wa.me/918792134951?text=Hi%20NextClass%20Support,%20I%20have%20an%20order%20access%20inquiry" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline font-mono font-bold">+91 87921 34951</a> with your Razorpay Payment ID for instant manual provisioning.
+                    If you do not receive access credentials or download links within 1 hour of payment, please check your Spam/Junk email folder. Alternatively, you may contact our customer support team immediately at <strong className="text-white">support@nextclasses.in</strong> or message our WhatsApp helpline at <a href="https://wa.me/918792134951?text=Hi%20NextClass%20Support,%20I%20have%20an%20order%20access%20inquiry" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline font-mono font-bold">+91 87921 34951</a> with your Razorpay Payment ID for instant manual provisioning.
                   </p>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import { EMAIL_FROM, SUPPORT_EMAIL } from '../src/emailIdentity.js';
 import crypto from 'node:crypto';
 import { passwordHash, supabaseRequest } from './_supabase.js';
 
@@ -26,7 +27,7 @@ export async function reportMentorAnswer(req: any, res: any) {
         'Idempotency-Key': crypto.createHash('sha256').update(`${student.id}:${courseId}:${exchangeId}`).digest('hex'),
       },
       body: JSON.stringify({
-        from: 'NextClasses <study@nextclasses.in>', to: ['fetecart@gmail.com'],
+        from: EMAIL_FROM, reply_to: SUPPORT_EMAIL, to: [SUPPORT_EMAIL],
         subject: 'NextClasses AI answer reported for review',
         text: `Student reference: ${student.id}\nCourse: ${courseId}\nAnswer reference: ${exchangeId}\n\nQuestion:\n${question}\n\nReported answer:\n${answer}\n\nReview this report and update teaching content or safeguards as appropriate. This report is private and must not be published.`,
       }),

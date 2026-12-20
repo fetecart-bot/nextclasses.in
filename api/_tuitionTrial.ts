@@ -1,3 +1,4 @@
+import { EMAIL_FROM, SUPPORT_EMAIL } from '../src/emailIdentity.js';
 import crypto from 'node:crypto';
 import { passwordHash, supabaseRequest } from './_supabase.js';
 
@@ -19,7 +20,7 @@ export default async function handler(req:any,res:any) {
    const accepted=await supabaseRequest('rpc/request_tuition_trial',{method:'POST',body:JSON.stringify({p_email:email,p_grade:grade,p_code_hash:hash(code)})});
    if(accepted) {
     if (await supabaseRequest('rpc/reserve_trial_email_slot',{method:'POST',body:'{}'}) !== true) throw new Error('Daily email budget reached');
-    const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:'NextClasses <study@nextclasses.in>',to:[email],subject:'Your NextClasses tuition trial verification code',text:`Your verification code is ${code}. It expires in 10 minutes. Use it only if you requested a parent-managed Class ${grade} tuition trial. Never share it with anyone. No payment or automatic subscription is created.`}),signal:AbortSignal.timeout(15000)});
+    const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:EMAIL_FROM,reply_to:SUPPORT_EMAIL,to:[email],subject:'Your NextClasses tuition trial verification code',text:`Your verification code is ${code}. It expires in 10 minutes. Use it only if you requested a parent-managed Class ${grade} tuition trial. Never share it with anyone. No payment or automatic subscription is created.`}),signal:AbortSignal.timeout(15000)});
     if(!response.ok) throw new Error('mail');
    }
    // Do not reveal whether this address already belongs to a paid student.

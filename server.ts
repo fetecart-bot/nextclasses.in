@@ -1,3 +1,4 @@
+import { EMAIL_FROM, SUPPORT_EMAIL } from './src/emailIdentity.js';
 import dotenv from "dotenv";
 dotenv.config({ override: true });
 import express from "express";
@@ -1072,7 +1073,8 @@ Respond with a JSON object with these exact keys:
           });
 
           await transporter.sendMail({
-            from: `"NextClass AI Academy" <${process.env.SMTP_USER}>`,
+            from: EMAIL_FROM,
+            replyTo: SUPPORT_EMAIL,
             to: toEmail,
             subject: emailSubject,
             text: textBody,
@@ -1161,8 +1163,8 @@ Respond with a JSON object with these exact keys:
 
       console.log(`[PAYMENT CLAIM] New claim from ${claim.studentName} (${claim.email}) - UTR: ${claim.utrNumber} for ${claim.courseTitle} - ₹${claim.amount}`);
 
-      // Send alert to admin (fetecart@gmail.com) if SMTP configured
-      const adminEmail = process.env.ADMIN_EMAIL || "fetecart@gmail.com";
+      // Send alert to admin support mailbox if SMTP configured
+      const adminEmail = process.env.ADMIN_EMAIL || SUPPORT_EMAIL;
       if (process.env.SMTP_USER && process.env.SMTP_PASS) {
         try {
           const nodemailer = await import("nodemailer");
@@ -1177,7 +1179,8 @@ Respond with a JSON object with these exact keys:
           });
 
           await transporter.sendMail({
-            from: `"Nextclasses Payment Alerts" <${process.env.SMTP_USER}>`,
+            from: EMAIL_FROM,
+            replyTo: SUPPORT_EMAIL,
             to: adminEmail,
             subject: `🔔 New UPI Payment Claim: ₹${claim.amount} from ${claim.studentName} (UTR: ${claim.utrNumber})`,
             text: `A new UPI payment verification claim has been submitted on Nextclasses.in:\n\nStudent: ${claim.studentName}\nEmail: ${claim.email}\nPhone: +91 ${claim.phone}\nCourse: ${claim.courseTitle}\nAmount: ₹${claim.amount}\n12-Digit UTR: ${claim.utrNumber}\nPayment App: ${claim.paymentApp || 'UPI'}\nSubmitted At: ${claim.submittedAt}\n\nPlease cross-verify this UTR in your HDFC bank mobile app before approving in the Admin Panel.\nNextclasses Admin: https://www.nextclasses.in/?admin=true`,
@@ -1216,7 +1219,7 @@ Respond with a JSON object with these exact keys:
       if (index !== -1) {
         paymentClaimsServerStore[index].status = action === "approve" ? "approved" : "rejected";
         paymentClaimsServerStore[index].verifiedAt = new Date().toISOString();
-        paymentClaimsServerStore[index].verifiedBy = verifiedBy || "Admin (fetecart@gmail.com)";
+        paymentClaimsServerStore[index].verifiedBy = verifiedBy || "Admin (support@nextclasses.in)";
         if (rejectionReason) {
           paymentClaimsServerStore[index].rejectionReason = rejectionReason;
         }

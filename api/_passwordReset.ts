@@ -1,3 +1,4 @@
+import { EMAIL_FROM, SUPPORT_EMAIL } from '../src/emailIdentity.js';
 import crypto from 'node:crypto';
 import { passwordHash, supabaseRequest } from './_supabase.js';
 const requests = new Map<string, number>();
@@ -24,7 +25,7 @@ export default async function passwordReset(req: any, res: any) {
     const token = `${payload}.${signature(payload, student.password_hash, secret)}`;
     // Fragment prevents the reset token appearing in server access logs/referrers.
     const link = `https://www.nextclasses.in/student-app#reset=${token}`;
-    const result = await fetch('https://api.resend.com/emails', {method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:'NextClasses <study@nextclasses.in>',to:[student.email],subject:'Reset your NextClasses password',text:`Use this private link to choose a new password:\n${link}\n\nIt expires in 15 minutes and can only be used once. If you did not request this, ignore this email. Your password remains unchanged. Never share this link.`}),signal:AbortSignal.timeout(15000)});
+    const result = await fetch('https://api.resend.com/emails', {method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:EMAIL_FROM,reply_to:SUPPORT_EMAIL,to:[student.email],subject:'Reset your NextClasses password',text:`Use this private link to choose a new password:\n${link}\n\nIt expires in 15 minutes and can only be used once. If you did not request this, ignore this email. Your password remains unchanged. Never share this link.`}),signal:AbortSignal.timeout(15000)});
     if (!result.ok) throw new Error('mail');
    }
    return res.status(200).json({message});

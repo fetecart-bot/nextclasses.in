@@ -158,7 +158,7 @@ export async function submitPaymentClaim(params: {
   claims.unshift(newClaim);
   savePaymentClaims(claims);
 
-  // Notify backend API & Admin Email (fetecart@gmail.com)
+  // Notify backend API & Admin Email (support@nextclasses.in)
   try {
     await fetch('/api/payment-claims/submit', {
       method: 'POST',
@@ -178,7 +178,7 @@ export async function submitPaymentClaim(params: {
  */
 export async function approvePaymentClaim(
   claimId: string,
-  verifiedBy: string = 'Admin (fetecart@gmail.com)',
+  verifiedBy: string = 'Admin (support@nextclasses.in)',
   adminKey: string = ''
 ): Promise<{ success: boolean; account?: RegisteredStudentAccount; error?: string }> {
   const claims = getPaymentClaims();

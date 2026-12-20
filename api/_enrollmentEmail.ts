@@ -1,3 +1,4 @@
+import { EMAIL_FROM, SUPPORT_EMAIL } from '../src/emailIdentity.js';
 import nodemailer from 'nodemailer';
 import { supabaseRequest, passwordHash } from './_supabase.js';
 
@@ -12,12 +13,12 @@ export async function sendEnrollmentEmail(account:any,payment:any,student:any) {
  let sent=false;
  try {
   if(process.env.RESEND_API_KEY) {
-   const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json','Idempotency-Key':reference},body:JSON.stringify({from:'NextClasses <study@nextclasses.in>',to:[account.email],subject:'Your NextClasses student login',text}),signal:AbortSignal.timeout(20000)});
+   const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json','Idempotency-Key':reference},body:JSON.stringify({from:EMAIL_FROM,reply_to:SUPPORT_EMAIL,to:[account.email],subject:'Your NextClasses student login',text}),signal:AbortSignal.timeout(20000)});
    if(!response.ok) throw new Error('Email delivery was not accepted');
    sent=true;
   } else if(process.env.SMTP_USER && process.env.SMTP_PASS) {
    const transport=nodemailer.createTransport({host:process.env.SMTP_HOST || 'smtp.gmail.com',port:Number(process.env.SMTP_PORT || 587),secure:Number(process.env.SMTP_PORT)===465,auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}});
-   await transport.sendMail({from:`NextClasses <${process.env.SMTP_USER}>`,to:account.email,subject:'Your NextClasses student login',text});sent=true;
+   await transport.sendMail({from:EMAIL_FROM,replyTo:SUPPORT_EMAIL,to:account.email,subject:'Your NextClasses student login',text});sent=true;
   }
   await supabaseRequest('delivery_logs',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({student_id:student.id,channel:'email',status:sent?'sent':'skipped',provider_reference:reference})});
   return sent;
