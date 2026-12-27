@@ -1,11 +1,13 @@
 import passwordReset from './_passwordReset.js';
+import tuitionPromotion from './_tuitionPromotion.js';
 import crypto from 'node:crypto';
 import tuitionTrial from './_tuitionTrial.js';
-import { trialIsExpired } from './_trialPolicy.js';
+import { tuitionAccessRequired } from './_trialPolicy.js';
 import { credentialsFor, recentCapturedPayments, paymentWithOrderNotes } from './_razorpay.js';
 import { passwordHash, supabaseRequest, saveStudentAndEnrollment } from './_supabase.js';
 
 export default async function handler(req: any, res: any) {
+  if(req.method==='POST' && req.body?.action==='promote-tuition-class')return tuitionPromotion(req,res);
   if (req.method === 'GET' && req.query?.admin === 'students') {
     res.setHeader('Cache-Control', 'private, no-store');
     const supplied = Buffer.from(String(req.headers['x-admin-key'] || ''));
@@ -14,7 +16,7 @@ export default async function handler(req: any, res: any) {
     try {
       const students: any[] = [];
       for (let offset = 0; ; offset += 500) {
-        const page = await supabaseRequest(`students?select=id,name,email,phone,username,active,account_kind,access_expires_at,created_at,enrollments(course_id,course_title)&order=created_at.desc,id.asc&limit=500&offset=${offset}`);
+        const page = await supabaseRequest(`students?select=id,name,email,phone,username,active,account_kind,access_expires_at,tuition_board,tuition_state,created_at,enrollments(course_id,course_title)&order=created_at.desc,id.asc&limit=500&offset=${offset}`);
         students.push(...(page || []));
         if (!page || page.length < 500) break;
       }
@@ -42,10 +44,9 @@ export default async function handler(req: any, res: any) {
       }
       if (student) {
         let enrollments = await supabaseRequest(`enrollments?student_id=eq.${encodeURIComponent(student.id)}&select=course_id,course_title&order=created_at.desc`);
-        if (trialIsExpired(student)) {
-          enrollments=(enrollments||[]).filter((item:any)=>item.course_id==='course-international-yoga');
-          if(!enrollments.length)return res.status(403).json({error:'Your tuition access period has ended. Renew your optional monthly plan or contact support.'});
-        }
+        if(!enrollments?.length)return res.status(403).json({error:'No course is assigned to this account. Contact support before paying.'});
+        enrollments=(enrollments||[]).filter((item:any)=>!tuitionAccessRequired(student,item.course_id));
+        if(!enrollments.length)return res.status(403).json({error:'Activate ₹100 one-time lifetime school tuition on the homepage using your existing account. Do not create a duplicate account.'});
         if (requestedCourseId) {
           const requestedIndex = enrollments.findIndex((item: any) => item.course_id === requestedCourseId);
           if (requestedIndex > 0) enrollments.unshift(enrollments.splice(requestedIndex, 1)[0]);
@@ -54,6 +55,8 @@ export default async function handler(req: any, res: any) {
         if (enrolledCourseIds.length) {
           return res.status(200).json({ account: {
             id: student.id, name: student.name, email: student.email,
+            tuitionLifetime: student.account_kind === 'tuition_lifetime',
+            tuitionBoard: student.tuition_board || 'cbse', tuitionState: student.tuition_state || '',
             phone: student.phone || '', username: student.username,
             courseId: enrolledCourseIds[0],
             courseTitle: enrollments[0]?.course_title || 'Nextclasses course',
@@ -73,7 +76,7 @@ export default async function handler(req: any, res: any) {
     const payments = await recentCapturedPayments();
     for (const payment of payments) {
       const verifiedPayment = await paymentWithOrderNotes(payment);
-      if (['tuition-month-v1','yoga-month-v1'].includes(verifiedPayment.notes?.checkoutVersion)) continue;
+      if (['tuition-month-v1','tuition-lifetime-v1','yoga-month-v1'].includes(verifiedPayment.notes?.checkoutVersion)) continue;
       const account = credentialsFor(verifiedPayment);
       const phone = account.phone.replace(/[^0-9]/g, '');
       const identifierPhone = identifier.replace(/[^0-9]/g, '');

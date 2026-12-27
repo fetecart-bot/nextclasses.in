@@ -1,7 +1,7 @@
 const {test}=require('node:test');const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),crypto=require('node:crypto');
 process.env.CREDENTIAL_SECRET='test-secret';process.env.RESEND_API_KEY='test-resend';
 const hash=p=>crypto.createHmac('sha256','test-secret').update(p).digest('hex');
-function handler(db){const mod={exports:{}};const code=ts.transpileModule(fs.readFileSync('api/_passwordReset.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText;new Function('require','module','exports',code)(n=>n==='./_supabase.js'?{supabaseRequest:db,passwordHash:hash}:require(n),mod,mod.exports);return mod.exports.default;}
+function handler(db){const mod={exports:{}};const code=ts.transpileModule(fs.readFileSync('api/_passwordReset.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText;new Function('require','module','exports',code)(n=>n==='./_supabase.js'?{supabaseRequest:db,passwordHash:hash}:n==='../src/emailIdentity.js'?{EMAIL_FROM:'test@example.invalid',SUPPORT_EMAIL:'support@example.invalid'}:require(n),mod,mod.exports);return mod.exports.default;}
 function res(){return {status(n){this.code=n;return this},setHeader(){},json(body){this.body=body;return this}}}
 test('reset link is delivered only to stored email, expires, and cannot be reused',async()=>{
  let current=hash('previous-password');let sent;let patches=0;

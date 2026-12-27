@@ -107,17 +107,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // The server is authoritative. Mobile browsers may still hold an older
     // locally cached account from before an admin corrected the course.
     let verified: RegisteredStudentAccount | null = null;
+    let failureMessage = '';
     try {
       const response = await fetch('/api/student-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: usernameOrEmail, password: passwordInput, courseId: courseIdOrStandard }) });
       const data = await response.json();
       if (response.ok && data.account) verified = data.account;
+      else if (typeof data.error === 'string') failureMessage = data.error;
     } catch {
       return { success: false, message: 'Sign-in is temporarily unavailable. Please reconnect and try again.' };
     }
     if (!verified) {
       return {
         success: false,
-        message: 'Invalid Username/Email or Password. Please check your credentials or register via payment.',
+        message: failureMessage || 'Invalid Username/Email or Password. Please check your credentials or contact support.',
       };
     }
 
@@ -146,6 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const authenticatedUser: StudentUser = {
       id: verified.id,
+      tuitionLifetime: verified.tuitionLifetime, tuitionBoard: verified.tuitionBoard, tuitionState: verified.tuitionState,
       name: verified.name,
       email: verified.email,
       phone: verified.phone,

@@ -6,10 +6,10 @@ export default function WhyNextClass() {
 
   const pillars = [
     { id: 'pillar-clarity', icon: Sparkles, title: 'Understand before memorising', description: 'Use clear explanations, worked examples and practice to build understanding step by step.', highlight: 'Practical learning' },
-    { id: 'pillar-subjects', icon: Award, title: 'Choose the right class', description: 'Select CBSE Classes 5–12 and review the offered subjects before joining.', highlight: 'Class-wise tuition' },
+    { id: 'pillar-subjects', icon: Award, title: 'Choose the right class', description: 'Select Classes 5–12, CBSE or your state, and review the NCERT-based subjects before joining.', highlight: 'Class-wise tuition' },
     { id: 'pillar-language', icon: Globe, title: 'Language support', description: 'Use the available language controls and ask support about the language you need.', highlight: 'Learning support' },
-    { id: 'pillar-support', icon: Users, title: 'Talk to course support', description: 'Ask about the syllabus, access or monthly tuition through our published WhatsApp support number.', highlight: '+91 8792134951' },
-    { id: 'pillar-price', icon: ShieldCheck, title: 'Clear monthly tuition prices', description: 'Classes 5–7: ₹200; Classes 8–9: ₹300; Classes 10–12: ₹400 per month, including all offered subjects after the introductory trial.', highlight: 'Optional renewal' },
+    { id: 'pillar-support', icon: Users, title: 'Talk to course support', description: 'Ask about the syllabus, access or school tuition through our published WhatsApp support number.', highlight: '+91 8792134951' },
+    { id: 'pillar-price', icon: ShieldCheck, title: '₹100 lifetime school tuition', description: 'One ₹100 payment includes all offered school subjects and higher-class selection when promoted. NCERT-based support for CBSE and state-board students; daily AI limits apply. Entrance courses and yoga are separate.', highlight: 'No recurring tuition fee' },
     { id: 'pillar-check', icon: HeartHandshake, title: 'Check your learning', description: 'Practise questions, review mistakes and check important AI explanations against your textbook.', highlight: 'Understand and practise' },
   ];
 

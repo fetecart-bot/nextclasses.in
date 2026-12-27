@@ -1,6 +1,6 @@
 import { EMAIL_FROM, SUPPORT_EMAIL } from '../src/emailIdentity.js';
 import { isCourseOpenForEnrollment } from '../src/cataloguePolicy.js';
-import { trialIsExpired } from './_trialPolicy.js';
+import { tuitionAccessRequired } from './_trialPolicy.js';
 import crypto from 'node:crypto';
 import { passwordHash, supabaseRequest } from './_supabase.js';
 
@@ -15,8 +15,8 @@ async function notifyPublishedMaterial(material: any) {
   const enrollments = await supabaseRequest(`enrollments?course_id=eq.${encodeURIComponent(material.course_id)}&select=student_id`);
   const ids = [...new Set((enrollments || []).map((item: any) => item.student_id).filter(Boolean))];
   if (!ids.length) return;
-  const students = await supabaseRequest(`students?id=in.(${ids.map((id) => encodeURIComponent(String(id))).join(',')})&active=eq.true&select=id,name,email`);
-  const recipients = (students || []).filter((student: any) => student.email).slice(0, 100);
+  const students = await supabaseRequest(`students?id=in.(${ids.map((id) => encodeURIComponent(String(id))).join(',')})&active=eq.true&select=id,name,email,account_kind,access_expires_at`);
+  const recipients = (students || []).filter((student: any) => student.email && !tuitionAccessRequired(student,material.course_id)).slice(0, 100);
   await Promise.allSettled(recipients.map(async (student: any) => {
     let status = 'sent';
     let providerReference: string | null = null;
@@ -93,7 +93,7 @@ export default async function handler(req: any, res: any) {
       const students = await supabaseRequest(`students?or=(username.ilike.${usernamePattern},email.eq.${encoded})&active=eq.true&limit=1`);
       const student = students?.[0];
       if (!student || student.password_hash !== passwordHash(password)) return res.status(401).json({ error: 'Invalid student credentials' });
-      if (trialIsExpired(student)) return res.status(403).json({ error: 'Your tuition access period has ended. Renew the optional monthly plan or contact support.' });
+      if (tuitionAccessRequired(student,courseId)) return res.status(403).json({ error: 'Activate ₹100 one-time lifetime school tuition using your existing account on the homepage.' });
       const enrollments = await supabaseRequest(`enrollments?student_id=eq.${student.id}&course_id=eq.${encodeURIComponent(courseId)}&limit=1`);
       if (!enrollments?.length) return res.status(403).json({ error: 'This course is not enrolled' });
       const materialId = String(req.body?.materialId || '');

@@ -1,5 +1,5 @@
 import { isCourseOpenForEnrollment } from '../src/cataloguePolicy.js';
-import { trialIsExpired } from './_trialPolicy.js';
+import { tuitionAccessRequired } from './_trialPolicy.js';
 import crypto from 'node:crypto';
 import { COURSES_DATA } from '../src/data.js';
 import { supabaseRequest } from './_supabase.js';
@@ -64,9 +64,9 @@ export default async function handler(req: any, res: any) {
   try {
     const improveCourse = !scheduler && req.body?.improveDraft === true && typeof req.body?.courseId === 'string' ? req.body.courseId : '';
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-    const studentFields = process.env.NEXTCLASSES_TRIAL_ENABLED === 'true' ? 'active,account_kind,access_expires_at' : 'active';
+    const studentFields = 'active,account_kind,access_expires_at';
     const enrollments = await database(`enrollments?select=course_id,students!inner(${studentFields})&students.active=eq.true`);
-    const enrolled = new Set((enrollments || []).filter((row: any) => !trialIsExpired(Array.isArray(row.students) ? row.students[0] || {} : row.students || {})).map((row: any) => row.course_id));
+    const enrolled = new Set((enrollments || []).filter((row: any) => !tuitionAccessRequired(Array.isArray(row.students) ? row.students[0] || {} : row.students || {},row.course_id)).map((row: any) => row.course_id));
     const existing = await database(`daily_materials?material_date=eq.${date}&select=course_id,status,generated_by,id`);
     const ready = new Set((existing || []).filter((row: any) => !(improveCourse === row.course_id && row.status === 'draft')).map((row: any) => row.course_id));
     const pending = COURSES_DATA.filter(course => isCourseOpenForEnrollment(course) && enrolled.has(course.id) && !ready.has(course.id) && (!improveCourse || course.id === improveCourse));
@@ -80,7 +80,7 @@ export default async function handler(req: any, res: any) {
       const ongoingTuition = course.id.startsWith('course-cbse-class-');
       if (!ongoingTuition && completed.length >= plan.length) return { courseId: course.id, status: 'plan_complete' };
       const nextTopic = improveCourse ? (previous || []).find((row: any) => row.material_date === date)?.title || plan[completed.length % plan.length] : plan[completed.length % plan.length];
-      const progression = ongoingTuition ? `Ongoing monthly tuition, study day ${completed.length + 1}. Choose a fresh age-appropriate CBSE concept or a new application within the planned subject. Build on prior lessons; do not repeat their examples or questions.` : `Lesson ${completed.length + 1} of ${plan.length}.`;
+      const progression = ongoingTuition ? `Ongoing NCERT-based school tuition, study day ${completed.length + 1}. Choose a fresh age-appropriate CBSE concept or a new application within the planned subject. Build on prior lessons; do not repeat their examples or questions.` : `Lesson ${completed.length + 1} of ${plan.length}.`;
       const curriculum = course.curriculum.map(module => `${module.title}: ${module.lessons.join('; ')}`).join('\n');
       const response = await fetch('https://api.openai.com/v1/responses', {
         method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },

@@ -226,7 +226,7 @@ export default function PolicyModal({
                   <span>Pricing Policy & Fee Schedule</span>
                 </h4>
                 <p className="text-xs text-neutral-400 mt-1">
-                  Last updated: October 2026 • Nextclasses.in (operated at www.nextclasses.in)
+                  Last updated: December 2026 • Nextclasses.in (operated at www.nextclasses.in)
                 </p>
               </div>
 
@@ -240,13 +240,16 @@ export default function PolicyModal({
                 <div>
                   <h5 className="font-bold text-white text-sm mb-1.5">1. Currency and Taxes</h5>
                   <p className="text-neutral-400">
-                    All prices displayed on our website are in <strong>Indian Rupees (INR - ₹)</strong>. Course fees and digital download fees are inclusive of applicable Goods and Services Tax (GST) unless explicitly indicated otherwise during checkout.
+                    School tuition and domestic course prices are in <strong>Indian Rupees (INR - ₹)</strong>. The international yoga programme is priced separately in US dollars (USD). Course fees and digital download fees are inclusive of applicable Goods and Services Tax (GST) unless explicitly indicated otherwise during checkout.
                   </p>
                 </div>
 
                 <div>
                   <h5 className="font-bold text-white text-sm mb-1.5">2. Fee Structure Overview</h5>
                   <ul className="list-disc pl-5 text-neutral-400 space-y-1">
+                    <li><strong>School tuition, Classes 5–12:</strong> ₹100 once for lifetime access to offered school subjects, with higher-class selection when promoted. For CBSE and students from all Indian states/UTs, using NCERT-based learning support. State-specific syllabus coverage is not promised. Five mentor questions, five voice replies and five short voice recordings per India day; no recurring tuition fee. Every tuition account must pay ₹100 to activate this lifetime plan. Entrance courses, yoga and other separately priced programmes are excluded.</li>
+                    <li><strong>Live international yoga:</strong> US$500 per month for eight live classes, videos and notes; manual renewal, separate from school tuition.</li>
+                    <li><strong>Entrance preparation:</strong> Separate course-specific prices shown before payment.</li>
                     <li><strong>Self-Paced Digital Toolkits & Prompt Vaults:</strong> Ranging from ₹499 to ₹1,499 for lifetime instant access.</li>
                     <li><strong>Self-Paced Video Masterclasses (Claude AI, Google AI Studio, Automation):</strong> Ranging from ₹499 to ₹1,999 with lifetime access and verified certificate.</li>
                     <li><strong>Institutional & Corporate Training:</strong> Custom pricing quoted upon institutional review and seat headcount.</li>
@@ -256,7 +259,7 @@ export default function PolicyModal({
                 <div>
                   <h5 className="font-bold text-white text-sm mb-1.5">3. Price Modifications</h5>
                   <p className="text-neutral-400">
-                    Nextclasses.in reserves the right to modify promotional rates, launch introductory offers, or revise course pricing at any time. Any price changes will not affect students who have already enrolled or completed transactions prior to the change.
+                    Nextclasses.in reserves the right to modify promotional rates, launch introductory offers, or revise course pricing at any time. Existing payments remain recorded under the plan purchased. The new school lifetime plan requires a separate ₹100 activation payment for every tuition account; it is not granted automatically from an earlier payment. Existing entrance-course and yoga terms remain separate.
                   </p>
                 </div>
 

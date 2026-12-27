@@ -36,7 +36,7 @@ export default function StudentAppPage() {
         if (cancelled) return;
         setVerified(Boolean(result.success && result.user?.enrolledCourseIds?.length));
         setChecking(false);
-        if (!result.success) setError('Connect to the internet and sign in to verify your account.');
+        if (!result.success) setError(result.message || 'Connect to the internet and sign in to verify your account.');
       });
     return () => { cancelled = true; };
   }, []);
@@ -49,7 +49,7 @@ export default function StudentAppPage() {
     try {
       const result = await loginWithCredentials(identifier.trim(), password, preferredCourse, { serverOnly: true });
       if (result.success && result.user?.enrolledCourseIds?.length) setVerified(true);
-      else setError('Unable to sign in. Check your credentials, internet connection and course assignment.');
+      else setError(result.message || 'Unable to sign in. Check your credentials, internet connection and course assignment.');
     } catch {
       setError('Unable to connect. Please try again.');
     } finally {

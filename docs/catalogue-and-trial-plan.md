@@ -1,3 +1,5 @@
+> Historical record. The prepared 27 December 2026 ₹100 lifetime school plan supersedes earlier price decisions when deployed. See [tuition-lifetime-rollout.md](tuition-lifetime-rollout.md) for current scope and deployment status.
+
 # Approved website direction — 24 October 2026
 
 Keep new enrolment focused on ChatGPT, Claude, CBSE tuition Classes 5–12, Sainik, Navodaya and RMS. Remove remaining courses from new enrolment, preserving purchased course access and enrolment records. Do not infer course popularity from the site's displayed ratings/counts.

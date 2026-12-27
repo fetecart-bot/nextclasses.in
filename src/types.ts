@@ -146,6 +146,9 @@ export interface PortalVideoLesson {
 }
 
 export interface StudentUser {
+  tuitionLifetime?: boolean;
+  tuitionBoard?: string;
+  tuitionState?: string;
   id: string;
   name: string;
   email: string;

@@ -1,3 +1,4 @@
+import TuitionClassPromotion from './TuitionClassPromotion';
 import YogaPortal from './YogaPortal';
 import { YOGA_COURSE_ID } from '../data/yogaProgramme';
 import PasswordRecovery from './PasswordRecovery';
@@ -2504,6 +2505,7 @@ function StandardStudentPortalModal({
     >
       <div className="relative w-full max-w-5xl max-h-[94vh] flex flex-col rounded-3xl bg-[#0b101b] border border-[#1e293b] text-white shadow-2xl overflow-hidden my-auto">
         
+        <div className="shrink-0"><TuitionClassPromotion /></div>
         {/* Top App Header */}
         <div className="px-5 py-3.5 bg-[#0f172a] border-b border-[#1e293b] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

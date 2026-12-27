@@ -92,7 +92,7 @@ export default function Footer({ onNavigateTo, onOpenStudentPortal, onOpenPolicy
                   type="button"
                   onClick={() => onNavigateTo('courses')}
                   className="hover:text-white transition-colors text-left"
-                >{translateUI("CBSE tuition for Classes 5–12")}</button>
+                >{translateUI("School tuition: ₹100 lifetime · Classes 5–12")}</button>
               </li>
               <li>
                 <button

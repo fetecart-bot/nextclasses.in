@@ -8,10 +8,10 @@ export function courseKnowledgeBase(assignedCourseId?: string) {
       .join(' | ');
     return [
       `ID: ${course.id}`,
-      `Availability: ${isCourseOpenForEnrollment(course) ? 'Open for enquiry/enrolment; tuition trial and monthly terms are shown on website' : 'Existing enrolments only; not offered to new students'}`,
+      `Availability: ${isCourseOpenForEnrollment(course) ? 'Open for enquiry/enrolment; school tuition lifetime terms are shown on website' : 'Existing enrolments only; not offered to new students'}`,
       `Title: ${course.title}`,
       `Overview: ${course.subtitle}`,
-      `Price: INR ${course.price}${course.id.startsWith('course-cbse-class-') ? ' per month after the 30-day trial, all offered subjects, five daily mentor questions; no automatic charge' : '; check current website terms'}`,
+      `Price: INR ${course.price}${course.id.startsWith('course-cbse-class-') ? ' once for lifetime school tuition, all offered subjects, future class promotions included, five daily mentor questions; NCERT-based support for CBSE and all states, not complete state-specific coverage; entrance and yoga excluded; no recurring charge' : '; check current website terms'}`,
       `Official syllabus/notifications: ${course.officialSyllabusUrl || "Check the exam authority"}`,
       `Level/Language: ${course.level}; ${course.language}`,
       `Highlights: ${course.highlights.slice(0, 5).join('; ')}`,

@@ -1,3 +1,5 @@
+> Historical record. The prepared 27 December 2026 ₹100 lifetime school plan supersedes earlier price decisions when deployed. See [tuition-lifetime-rollout.md](tuition-lifetime-rollout.md) for current scope and deployment status.
+
 # Tuition rollout — 24 October 2026
 
 The server-access, trial-access and tuition-monthly migrations are applied to nextclasses-production with owner approval. Trial and monthly database transaction tests passed and rolled back their test records. Application checks: 14 tests passed, TypeScript and production build passed.

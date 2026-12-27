@@ -20,10 +20,10 @@ export default function SEOHead({ course }: { course?: Course | null }) {
     const canonical = course ? `${SITE}/courses/${slug}/` : `${SITE}/`;
     const title = course
       ? `${course.title} | NextClasses.in`
-      : 'NextClasses.in | CBSE Tuition, Sainik & Navodaya Preparation';
+      : 'NextClasses.in | ₹100 Lifetime School Tuition';
     const description = course
       ? `${course.subtitle} Learn in ${course.language}. View syllabus, demo lessons and enrol online from ₹${course.price}.`
-      : 'CBSE tuition for Classes 5–12, Sainik and Navodaya preparation, practical ChatGPT skills, languages and public speaking. Explore class-wise subjects and monthly tuition plans.';
+      : 'School tuition for Classes 5–12, Sainik and Navodaya preparation, practical ChatGPT skills, languages and public speaking. Explore NCERT-based school support for CBSE and state-board students, with ₹100 one-time lifetime tuition.';
     const image = course?.thumbnail?.startsWith('http')
       ? course.thumbnail
       : course?.thumbnail ? `${SITE}${course.thumbnail}` : DEFAULT_IMAGE;

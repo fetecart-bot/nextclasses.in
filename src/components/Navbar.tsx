@@ -35,7 +35,7 @@ export default function Navbar({
   const cartTotalAmount = cartItems.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
 
   const navLinks = [
-    { label: 'CBSE Tuition', href: 'school-tuition' },
+    { label: 'School Tuition', href: 'school-tuition' },
     { label: 'Entrance Preparation', href: 'sainik-campaign' },
     { label: 'ChatGPT & Languages', href: 'courses' },
     { label: 'Why Nextclasses.in', href: 'why-us' },
@@ -71,7 +71,7 @@ export default function Navbar({
                   .in
                 </span>
               </div>
-              <p className="text-[11px] text-neutral-400 font-medium mt-0.5">{translateUI("CBSE Tuition · Entrance Preparation · ChatGPT")}</p>
+              <p className="text-[11px] text-neutral-400 font-medium mt-0.5">{translateUI("School Tuition · Entrance Preparation · ChatGPT")}</p>
             </div>
           </button>
 

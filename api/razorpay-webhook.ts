@@ -1,3 +1,4 @@
+import { sendTuitionLifetimeReceipt } from './_tuitionReceiptEmail.js';
 import { activateVerifiedYogaPayment } from './_yogaBilling.js';
 import { activateVerifiedTuitionPayment } from './_tuitionBilling.js';
 import crypto from 'node:crypto';
@@ -36,9 +37,9 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({success:true});
     } catch { return res.status(503).json({error:'Yoga membership confirmation pending. Retry delivery.'}); }
   }
-  if (payment.notes?.checkoutVersion === 'tuition-month-v1') {
-    try { await activateVerifiedTuitionPayment(payment); return res.status(200).json({success:true}); }
-    catch { return res.status(503).json({error:'Tuition renewal confirmation pending. Retry delivery.'}); }
+  if (['tuition-month-v1','tuition-lifetime-v1'].includes(payment.notes?.checkoutVersion)) {
+    try { const access=await activateVerifiedTuitionPayment(payment); if(access.lifetime)await sendTuitionLifetimeReceipt(payment.notes.studentId,payment.id).catch(()=>false); return res.status(200).json({success:true}); }
+    catch { return res.status(503).json({error:'Tuition payment confirmation pending. Retry delivery.'}); }
   }
   const account = credentialsFor(payment);
   let student: any;
