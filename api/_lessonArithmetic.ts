@@ -7,7 +7,7 @@ export function arithmeticError(text: string): string | null {
  for(const m of source.matchAll(expression)){
   const prefix=source.slice(0,m.index).trimEnd();
   const before=prefix.slice(-60),after=source.slice((m.index||0)+m[0].length,(m.index||0)+m[0].length+75);
-  if (/\b(?:mistakenly|incorrectly|wrongly|claims?|says?)\b[^.!?]*$/i.test(before) || /^[^.!?]*\b(?:wrong|incorrect|false|mistake)\b/i.test(after)) continue;
+  if (/\b(?:mistakenly|incorrectly|wrongly|claims?|says?|thinks?|assumes?|believes?)\b[^.!?]*$/i.test(before) || /^[^.!?]*\b(?:wrong|incorrect|false|mistake)\b/i.test(after)) continue;
   // Skip fragments of longer expressions; the independent reviewer checks these.
   if(/[+×*÷x=<>\/-]$/.test(prefix))continue;
   const a=value(m[1]),b=m[3]?value(m[3]):0,right=value(m[5]);
