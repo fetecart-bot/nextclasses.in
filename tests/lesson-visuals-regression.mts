@@ -10,7 +10,9 @@ const visuals:LessonVisual[]=[
 ];
 assert.ok(validVisual({...visuals[0],values:[1,2,2,4]}));
 const inferred=normalizeVisual({...visuals[1],labels:['-3/4','-1/2','1/3','5/6'],values:[-.75,-.5,.33,.83]});assert.ok(validVisual(inferred));assert.equal(inferred.values[4],1/3);
-assert.equal(validVisual(normalizeVisual({...visuals[1],labels:['-1','+1'],values:[-1,8]})),false);
+assert.deepEqual(normalizeVisual({...visuals[1],labels:['-1','+1'],values:[-1,8]}).values,[-1,1,-1,1]);
+assert.ok(validVisual(normalizeVisual({...visuals[1],labels:['-5/6','-1/4','0','1/2','2/3'],values:[]})));
+assert.equal(validVisual(normalizeVisual({...visuals[1],labels:['not a number'],values:[]})),false);
 assert.equal((lessonVisualSVG({...visuals[0],values:[1,2,2,4]}).match(/<rect x=/g)||[]).length,6);
 for(const v of visuals){assert.ok(validVisual(v));const svg=lessonVisualSVG(v);assert.ok(svg.includes('<svg'));assert.ok(!svg.includes('NaN'));if(v.kind==='flow')assert.ok(svg.includes('food-chain-organisms-v1.png'));}
 for(const values of [[4,3],[1,0],[1,13],[-1,4]])assert.equal(validVisual({...visuals[0],values}),false);

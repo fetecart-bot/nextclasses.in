@@ -41,3 +41,26 @@ alter table public.daily_materials add constraint daily_materials_visuals_array
 
 -- Diagnostics remain server-only under the same RLS and grants.
 alter table public.lesson_generation_runs add column if not exists diagnostics jsonb not null default '{}'::jsonb;
+create or replace function public.eligible_lesson_courses(p_course_ids text[])
+returns table(course_id text) language sql stable security invoker set search_path = '' as $$
+ select wanted.course_id from pg_catalog.unnest(p_course_ids) as wanted(course_id)
+ where exists (
+  select 1 from public.enrollments e join public.students s on s.id=e.student_id
+  where e.course_id=wanted.course_id and s.active=true
+   and (e.course_id !~ '^course-cbse-class-([5-9]|1[0-2])$'
+    or s.account_kind='tuition_lifetime'
+    or (s.account_kind in ('trial','monthly') and s.access_expires_at>now()))
+ );
+$$;
+revoke all on function public.eligible_lesson_courses(text[]) from public, anon, authenticated;
+grant execute on function public.eligible_lesson_courses(text[]) to service_role;
+
+create or replace function public.lesson_progression_count(p_course_id text,p_exclude_date date default null)
+returns bigint language sql stable security invoker set search_path = '' as $$
+ select count(*) from public.daily_materials
+ where course_id=p_course_id and status<>'rejected'
+  and (p_exclude_date is null or material_date<>p_exclude_date)
+  and (status in ('approved','published') or generated_by like 'OpenAI%');
+$$;
+revoke all on function public.lesson_progression_count(text,date) from public, anon, authenticated;
+grant execute on function public.lesson_progression_count(text,date) to service_role;

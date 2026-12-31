@@ -1,9 +1,8 @@
 import { isCourseOpenForEnrollment } from '../src/cataloguePolicy.js';
-import { tuitionAccessRequired } from './_trialPolicy.js';
 import crypto from 'node:crypto';
 import { COURSES_DATA } from '../src/data.js';
 import { supabaseRequest } from './_supabase.js';
-import { GenerationError, validateLesson, lessonFormat, aiJSON, reviewLesson, generationInstructions, visualInstructions, classGuidance, qualityMarker } from './_lessonQuality.js';
+import { GenerationError, QUALITY_VERSION, validateLesson, lessonFormat, aiJSON, reviewLesson, generationInstructions, visualInstructions, classGuidance, qualityMarker } from './_lessonQuality.js';
 export { validateLesson, lessonFormat } from './_lessonQuality.js';
 
 export const config = { maxDuration: 800 };
@@ -40,11 +39,12 @@ export default async function handler(req: any, res: any) {
     const deadline = Date.now() + 740000;
     const improveCourse = !scheduler && req.body?.improveDraft === true && typeof req.body?.courseId === 'string' ? req.body.courseId : '';
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-    const studentFields = 'active,account_kind,access_expires_at';
-    const enrollments = await database(`enrollments?select=course_id,students!inner(${studentFields})&students.active=eq.true`);
-    const enrolled = new Set((enrollments || []).filter((row: any) => !tuitionAccessRequired(Array.isArray(row.students) ? row.students[0] || {} : row.students || {},row.course_id)).map((row: any) => row.course_id));
+    const openCourses = COURSES_DATA.filter(course => isCourseOpenForEnrollment(course));
+    // EXISTS per catalogue course avoids REST row limits and transferring student records.
+    const eligible = await database('rpc/eligible_lesson_courses', { method: 'POST', body: JSON.stringify({ p_course_ids: openCourses.map(course => course.id) }) });
+    const enrolled = new Set((eligible || []).map((row: any) => row.course_id));
     const existing = await database(`daily_materials?material_date=eq.${date}&select=course_id,status,generated_by,id,reviewed_at`);
-    const repairDrafts = new Set((existing || []).filter((row: any) => row.status === 'draft' && !String(row.generated_by).includes('quality-v2:')).map((row: any) => row.course_id));
+    const repairDrafts = new Set((existing || []).filter((row: any) => row.status === 'draft' && !String(row.generated_by).includes(`${QUALITY_VERSION}:`)).map((row: any) => row.course_id));
     const ready = new Set((existing || []).filter((row: any) => !((improveCourse === row.course_id || repairDrafts.has(row.course_id)) && row.status === 'draft')).map((row: any) => row.course_id));
     const pending = COURSES_DATA.filter(course => isCourseOpenForEnrollment(course) && enrolled.has(course.id) && !ready.has(course.id) && (!improveCourse || course.id === improveCourse));
     // All eligible distinct courses participate; no silent four-course cutoff.
@@ -57,7 +57,7 @@ export default async function handler(req: any, res: any) {
         if (!claimed) return;
         await database(`lesson_generation_runs?course_id=eq.${encodeURIComponent(course.id)}&material_date=eq.${date}&run_id=eq.${runId}`, {
           method: 'PATCH', headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ status, error_code: code, error_message: message, updated_at: new Date().toISOString(), diagnostics: { author_model: process.env.OPENAI_DAILY_MATERIAL_MODEL || 'gpt-4.1', reviewer_model: process.env.OPENAI_LESSON_REVIEW_MODEL || 'gpt-4.1', adjudication_model: process.env.OPENAI_LESSON_ADJUDICATION_MODEL || 'gpt-5.4-mini', ...(status === 'failed' && latestCandidate ? { last_candidate: latestCandidate } : {}) } }),
+          body: JSON.stringify({ status, error_code: code, error_message: message, updated_at: new Date().toISOString(), diagnostics: { author_model: process.env.OPENAI_DAILY_MATERIAL_MODEL || 'gpt-5.4-mini', reviewer_model: process.env.OPENAI_LESSON_REVIEW_MODEL || 'gpt-5.4-mini', adjudication_model: process.env.OPENAI_LESSON_ADJUDICATION_MODEL || 'gpt-5.4-mini', ...(status === 'failed' && latestCandidate ? { last_candidate: latestCandidate } : {}) } }),
         });
       };
       // Atomic lease stops overlapping cron/manual invocations from double-generating a course.
@@ -72,10 +72,12 @@ export default async function handler(req: any, res: any) {
       const completed = (previous || []).filter((row: any) => row.status !== 'rejected' && !(replacingDraft && row.material_date === date) && (row.status === 'published' || row.status === 'approved' || String(row.generated_by).startsWith('OpenAI')));
       if (!plan.length) { await record('plan_complete'); return { courseId: course.id, status: 'plan_complete' }; }
       const ongoingTuition = course.id.startsWith('course-cbse-class-');
+      const completedCount = ongoingTuition ? Number(await database('rpc/lesson_progression_count', { method: 'POST', body: JSON.stringify({ p_course_id: course.id, p_exclude_date: replacingDraft ? date : null }) })) : completed.length;
+      if (!Number.isSafeInteger(completedCount) || completedCount < 0) throw new GenerationError('database_invalid_count', 'The lesson progression count could not be verified.');
       if (!ongoingTuition && completed.length >= plan.length) { const status = completed.some((row: any) => row.status !== 'published') ? 'review_backlog' : 'plan_complete'; await record(status); return { courseId: course.id, status }; }
-      const nextTopic = replacingDraft ? (previous || []).find((row: any) => row.material_date === date)?.title || plan[completed.length % plan.length] : plan[completed.length % plan.length];
+      const nextTopic = replacingDraft ? (previous || []).find((row: any) => row.material_date === date)?.title || plan[completedCount % plan.length] : plan[completedCount % plan.length];
       const recoveryScope = replacingDraft && course.id === 'course-cbse-class-6' ? 'For an ecosystems draft, narrow the lesson to producers, consumers and decomposers using grass → grasshopper → adult frog → snake. Explain that this chain is a simplified energy pathway, not a full food web. Use a separate comparison diagram for decomposers and nutrient recycling. Avoid invented population arithmetic or unsupported feeding relationships.' : replacingDraft && course.id === 'course-cbse-class-7' ? 'If the old draft is mainly whole-number place value or routine long division, replace that below-level focus with comparing and ordering rational numbers including negative fractions, equivalent fractions with a common denominator, and a number line. Use exact small fractions and fully verified calculations, one real-life reasoning task and no pretend student error when the answer is correct.' : '';
-      const progression = ongoingTuition ? `Ongoing NCERT-based school tuition, study day ${completed.length + 1}. Choose a fresh age-appropriate CBSE concept or a new application within the planned subject. Build on prior lessons; do not repeat their examples or questions.` : `Lesson ${completed.length + 1} of ${plan.length}.`;
+      const progression = ongoingTuition ? `Ongoing NCERT-based school tuition, study day ${completedCount + 1}. Choose a fresh age-appropriate CBSE concept or a new application within the planned subject. Build on prior lessons; do not repeat their examples or questions.` : `Lesson ${completedCount + 1} of ${plan.length}.`;
       const curriculum = course.curriculum.map(module => `${module.title}: ${module.lessons.join('; ')}`).join('\n');
       let lesson: ReturnType<typeof validateLesson> | undefined;
       let correction = '';
@@ -85,7 +87,8 @@ export default async function handler(req: any, res: any) {
           const remaining = deadline - Date.now();
           if (remaining < 200000) throw new GenerationError('ai_timeout', 'The run time budget is exhausted; this course remains pending for retry.');
           const payload = await aiJSON({
-            model: process.env.OPENAI_DAILY_MATERIAL_MODEL || 'gpt-4.1', temperature: 0.3, max_output_tokens: 5500,
+            model: process.env.OPENAI_DAILY_MATERIAL_MODEL || 'gpt-5.4-mini',
+            ...(/^(gpt-5|gpt-6|o[134])/.test(process.env.OPENAI_DAILY_MATERIAL_MODEL || 'gpt-5.4-mini') ? { reasoning: { effort: 'low' } } : { temperature: 0.3 }), max_output_tokens: 8000,
             text: { format: lessonFormat },
             instructions: visualInstructions + generationInstructions + ' Do not embed JSON, code fences or instructions inside any lesson string. Never pad to satisfy a length target. Every section must teach a distinct part of the objective. A correct calculation step must never be labelled a mistake. Use clear complete intermediate steps and explain why they work. For whole-number long-division steps, state the quotient and remainder explicitly; never write an inexact real-number equality such as1÷3=0 without explaining whole groups and the remainder. If an existing draft topic is below the required class level, teach an appropriate extension or application at the required level rather than repeating a remedial-only pack.',
             input: `${progression} Teach this planned topic: ${nextTopic}\nCourse: ${course.title}\nOverview: ${course.subtitle}\nRequired level: ${classGuidance(course.id)}\nRecovery scope: ${recoveryScope}\nCurriculum:\n${curriculum}\nDate: ${date}\nAvoid repeating these recent lessons: ${(previous || []).slice(0, 25).map((row: any) => row.title).join('; ')}\n${correction}`,
@@ -134,7 +137,7 @@ export default async function handler(req: any, res: any) {
       const saved = (existing || []).find((row: any) => row.course_id === course.id);
       const index = courses.findIndex(item => item.id === course.id);
       const result = results[index];
-      return { course: course.title, status: (improveCourse === course.id ? '' : saved?.status) || (result?.status === 'fulfilled' ? result.value.status : result?.status === 'rejected' ? 'failed' : 'pending') };
+      return { course: course.title, status: result?.status === 'fulfilled' ? result.value.status : result?.status === 'rejected' ? 'failed' : saved?.status || 'pending' };
     });
     return res.status(failures.length ? 503 : 200).json({ success: !failures.length, date, drafts: results.filter(result => result.status === 'fulfilled' && 'created' in result.value && result.value.created).length, awaitingReview: true, remaining: Math.max(0, pending.length - courses.length), failures, failureDetails, courseStatus });
   } catch (error) {

@@ -6,6 +6,7 @@ process.env.ADMIN_API_KEY='test-admin';process.env.OPENAI_API_KEY='test-ai';proc
 const lesson={title:'Comparing rational-number journeys',focus:'Reason about signed movements and check equivalent expressions',lesson:Array.from({length:6},(_,i)=>`Distinct teaching objective ${i+1}. `+'A signed number records direction relative to a chosen reference. Explain the step using a number line, compare the two possible directions, and show how the opposite movement cancels an earlier movement. Check each intermediate value before applying the method independently. '.repeat(2)),practice:Array.from({length:5},(_,i)=>`Explain movement ${i+1} using a signed-number example.`),answers:Array.from({length:5},(_,i)=>`For movement ${i+1}, choose the reference first, show the direction and verify the resulting position by reversing the movement.`)};
 (lesson as any).visuals=[{kind:'number_line',title:'Opposite sides of zero',caption:'The marked positions lie equally far from zero in opposite directions.',labels:['-1','+1'],values:[-2,2,-1,1]}];
 assert.ok(validateLesson(lesson));
+assert.ok(validateLesson({...lesson,lesson:[...lesson.lesson.slice(0,5),lesson.lesson[5]+' Use the number line as an aid. Nested sets such as {{1}, {2}} use balanced braces.']}));
 assert.ok(validateLesson({...lesson,practice:[...lesson.practice.slice(0,4),'Explain the comparison and include specific examples.']}));
 const reordered=JSON.parse(JSON.stringify(lesson),(_key,value)=>value && typeof value==='object' && !Array.isArray(value)?Object.fromEntries(Object.entries(value).reverse()):value);
 assert.equal(qualityMarker(validateLesson(reordered)),qualityMarker(validateLesson(lesson)));
@@ -26,7 +27,8 @@ globalThis.fetch=async(input:any,init:any={})=>{
  }
  if(url.includes('/rpc/claim_lesson_generation'))return new Response(JSON.stringify(claims));
  if(url.includes('/lesson_generation_runs')){runs.push(body);return new Response('');}
- if(url.includes('/enrollments?'))return new Response(JSON.stringify([...courses.map(course_id=>({course_id,students:{active:true,account_kind:'tuition_lifetime'}})),{course_id:'course-cbse-class-5',students:{active:true,account_kind:'trial',access_expires_at:'2020-01-01'}}]));
+ if(url.includes('/rpc/lesson_progression_count'))return new Response('0');
+ if(url.includes('/rpc/eligible_lesson_courses'))return new Response(JSON.stringify(courses.map(course_id=>({course_id}))));
  if(url.includes('select=course_id,status,generated_by'))return new Response(JSON.stringify(existing));
  if(url.includes('select=title'))return new Response('[]');
  if(url.includes('select=id,status'))return new Response(JSON.stringify(current));
@@ -39,9 +41,9 @@ async function request(body:any={}){let code=0,data:any;await handler({method:'P
 let result=await request();assert.equal(result.code,200);assert.equal(writes.length,8);assert.equal(genCalls,8);assert.equal(reviewCalls,8);assert.equal(result.data.remaining,0);assert.ok(writes.every(row=>row.status==='draft'&&row.generated_by===qualityMarker(validateLesson(lesson))));
 courses=['course-cbse-class-7'];writes=[];genCalls=0;reviewCalls=0;timeoutFirst=true;
 result=await request();assert.equal(result.code,200);assert.equal(genCalls,2);assert.equal(writes.length,1);timeoutFirst=false;
-writes=[];genCalls=0;reviewPass=false;
-result=await request();assert.equal(result.code,503);assert.equal(genCalls,2);assert.equal(writes.length,0);assert.equal(result.data.failureDetails[0].code,'lesson_quality');assert.ok(runs.some(run=>run.status==='failed'&&run.error_code==='lesson_quality'));
-adjudicatePass=true;writes=[];result=await request();assert.equal(result.code,200);assert.equal(writes.length,1);adjudicatePass=false;reviewPass=true;claims=false;genCalls=0;result=await request();assert.equal(genCalls,0);assert.equal(result.data.courseStatus[0].status,'in_progress');claims=true;
+writes=[];genCalls=0;reviewPass=false;existing=[{course_id:'course-cbse-class-7',status:'draft',generated_by:'legacy'}];
+result=await request();assert.equal(result.code,503);assert.equal(genCalls,2);assert.equal(writes.length,0);assert.equal(result.data.failureDetails[0].code,'lesson_quality');assert.equal(result.data.courseStatus[0].status,'failed');assert.ok(runs.some(run=>run.status==='failed'&&run.error_code==='lesson_quality'));
+adjudicatePass=true;writes=[];result=await request();assert.equal(result.code,200);assert.equal(writes.length,1);adjudicatePass=false;reviewPass=true;existing=[];claims=false;genCalls=0;result=await request();assert.equal(genCalls,0);assert.equal(result.data.courseStatus[0].status,'in_progress');claims=true;
 quota=true;result=await request();assert.equal(genCalls,1);assert.equal(result.data.failureDetails[0].code,'ai_credits');assert.ok(!JSON.stringify(result).includes('secret-provider-detail'));quota=false;
 existing=[{course_id:'course-cbse-class-7',status:'published'}];genCalls=0;result=await request({courseId:'course-cbse-class-7',improveDraft:true});assert.equal(genCalls,0);existing=[];
 reviewTampered=true;await assert.rejects(()=>reviewLesson(lesson,{id:'course-cbse-class-7',title:'Class7'}));reviewTampered=false;
