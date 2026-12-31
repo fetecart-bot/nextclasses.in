@@ -6,6 +6,9 @@ process.env.ADMIN_API_KEY='test-admin';process.env.OPENAI_API_KEY='test-ai';proc
 const lesson={title:'Comparing rational-number journeys',focus:'Reason about signed movements and check equivalent expressions',lesson:Array.from({length:6},(_,i)=>`Distinct teaching objective ${i+1}. `+'A signed number records direction relative to a chosen reference. Explain the step using a number line, compare the two possible directions, and show how the opposite movement cancels an earlier movement. Check each intermediate value before applying the method independently. '.repeat(2)),practice:Array.from({length:5},(_,i)=>`Explain movement ${i+1} using a signed-number example.`),answers:Array.from({length:5},(_,i)=>`For movement ${i+1}, choose the reference first, show the direction and verify the resulting position by reversing the movement.`)};
 (lesson as any).visuals=[{kind:'number_line',title:'Opposite sides of zero',caption:'The marked positions lie equally far from zero in opposite directions.',labels:['-1','+1'],values:[-2,2,-1,1]}];
 assert.ok(validateLesson(lesson));
+const reordered=JSON.parse(JSON.stringify(lesson),(_key,value)=>value && typeof value==='object' && !Array.isArray(value)?Object.fromEntries(Object.entries(value).reverse()):value);
+assert.equal(qualityMarker(validateLesson(reordered)),qualityMarker(validateLesson(lesson)));
+assert.notEqual(qualityMarker({...validateLesson(lesson),title:'A changed title'}),qualityMarker(validateLesson(lesson)));
 for(const malformed of ['```json {"practice":[]}', 'Text \\"answers\\": []', 'Return valid JSON instead of teaching.', '}}}}']) {
  assert.throws(()=>validateLesson({...lesson,lesson:[...lesson.lesson.slice(0,5),lesson.lesson[5]+malformed]}));
 }

@@ -7,7 +7,12 @@ export class GenerationError extends Error {
 }
 export type Lesson = { title: string; focus: string; lesson: string[]; practice: string[]; answers: string[]; visuals?: LessonVisual[] };
 export const QUALITY_VERSION = 'quality-v2';
-export function lessonHash(lesson: Lesson) { return crypto.createHash('sha256').update(JSON.stringify(lesson)).digest('hex'); }
+function canonical(value: any): any {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]));
+  return value;
+}
+export function lessonHash(lesson: Lesson) { return crypto.createHash('sha256').update(JSON.stringify(canonical(lesson))).digest('hex'); }
 export function qualityMarker(lesson: Lesson) { return `OpenAI course lesson generator | ${QUALITY_VERSION}:${lessonHash(lesson)}`; }
 
 export function validateLesson(value: any): Lesson {
