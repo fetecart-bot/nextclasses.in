@@ -50,5 +50,5 @@ export function lessonVisualSVG(v: LessonVisual) {
  return wrap(v,shapes,200);
 }
 function wrap(v: LessonVisual, shapes: string, h: number) {
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${h}" role="img" aria-label="${esc(v.title)}"><title>${esc(v.title)}</title><defs>${shapes.includes('#nc-organism-atlas') ? `<image id="nc-organism-atlas" href="${ORGANISM_ATLAS_URL}" width="1254" height="1254"/>` : ''}<marker id="nc-lesson-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#d16914"/></marker></defs><rect width="720" height="${h}" rx="16" fill="#f8fbff"/>${shapes}</svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" class="nc-lesson-diagram" width="100%" viewBox="0 0 720 ${h}" role="img" aria-label="${esc(v.title)}"><title>${esc(v.title)}</title><defs>${shapes.includes('#nc-organism-atlas') ? `<image id="nc-organism-atlas" href="${ORGANISM_ATLAS_URL}" width="1254" height="1254"/>` : ''}<marker id="nc-lesson-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#d16914"/></marker></defs><rect width="720" height="${h}" rx="16" fill="#f8fbff"/>${shapes}</svg>`;
 }
