@@ -14,12 +14,12 @@ for(const malformed of ['```json {"practice":[]}', 'Text \\"answers\\": []', 'Re
  assert.throws(()=>validateLesson({...lesson,lesson:[...lesson.lesson.slice(0,5),lesson.lesson[5]+malformed]}));
 }
 assert.throws(()=>validateLesson({...lesson,lesson:Array(6).fill(lesson.lesson[0])}));
-let courses=Array.from({length:8},(_,i)=>`course-cbse-class-${i+5}`),reviewPass=true,genCalls=0,reviewCalls=0,writes:any[]=[],claims=true,timeoutFirst=false,quota=false,current:any[]=[],existing:any[]=[],runs:any[]=[],publishPatch=0,reviewTampered=false;
+let courses=Array.from({length:8},(_,i)=>`course-cbse-class-${i+5}`),reviewPass=true,genCalls=0,reviewCalls=0,writes:any[]=[],claims=true,timeoutFirst=false,quota=false,current:any[]=[],existing:any[]=[],runs:any[]=[],publishPatch=0,reviewTampered=false,adjudicatePass=false;
 globalThis.fetch=async(input:any,init:any={})=>{
  const url=String(input),body=init.body?JSON.parse(init.body):{};
  if(url.endsWith('/v1/responses')){
   assert.equal(body.store,false);
-  if(body.text.format.name==='lesson_review_v2') {reviewCalls++;return new Response(JSON.stringify({output_text:JSON.stringify(reviewTampered?{pass:true,issues:['contradiction']}:{pass:reviewPass,issues:reviewPass?[]:['Incorrect worked step and below class level.']})}));}
+  if(body.text.format.name.startsWith('lesson_review')) {reviewCalls++;return new Response(JSON.stringify({output_text:JSON.stringify(reviewTampered?{pass:true,issues:['contradiction']}:{pass:reviewPass||(adjudicatePass&&body.text.format.name.includes('adjudication')),issues:(reviewPass||(adjudicatePass&&body.text.format.name.includes('adjudication')))?[]:['Incorrect worked step and below class level.']})}));}
   genCalls++;if(quota)return new Response(JSON.stringify({error:{code:'insufficient_quota',message:'secret-provider-detail'}}),{status:429});
   if(timeoutFirst&&genCalls===1)throw new DOMException('Timed out','TimeoutError');
   return new Response(JSON.stringify({output_text:JSON.stringify(lesson)}));
@@ -41,7 +41,7 @@ courses=['course-cbse-class-7'];writes=[];genCalls=0;reviewCalls=0;timeoutFirst=
 result=await request();assert.equal(result.code,200);assert.equal(genCalls,2);assert.equal(writes.length,1);timeoutFirst=false;
 writes=[];genCalls=0;reviewPass=false;
 result=await request();assert.equal(result.code,503);assert.equal(genCalls,2);assert.equal(writes.length,0);assert.equal(result.data.failureDetails[0].code,'lesson_quality');assert.ok(runs.some(run=>run.status==='failed'&&run.error_code==='lesson_quality'));
-reviewPass=true;claims=false;genCalls=0;result=await request();assert.equal(genCalls,0);assert.equal(result.data.courseStatus[0].status,'in_progress');claims=true;
+adjudicatePass=true;writes=[];result=await request();assert.equal(result.code,200);assert.equal(writes.length,1);adjudicatePass=false;reviewPass=true;claims=false;genCalls=0;result=await request();assert.equal(genCalls,0);assert.equal(result.data.courseStatus[0].status,'in_progress');claims=true;
 quota=true;result=await request();assert.equal(genCalls,1);assert.equal(result.data.failureDetails[0].code,'ai_credits');assert.ok(!JSON.stringify(result).includes('secret-provider-detail'));quota=false;
 existing=[{course_id:'course-cbse-class-7',status:'published'}];genCalls=0;result=await request({courseId:'course-cbse-class-7',improveDraft:true});assert.equal(genCalls,0);existing=[];
 reviewTampered=true;await assert.rejects(()=>reviewLesson(lesson,{id:'course-cbse-class-7',title:'Class7'}));reviewTampered=false;

@@ -83,18 +83,18 @@ export default async function handler(req: any, res: any) {
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
           const remaining = deadline - Date.now();
-          if (remaining < 45000) throw new GenerationError('ai_timeout', 'The run time budget is exhausted; this course remains pending for retry.');
+          if (remaining < 55000) throw new GenerationError('ai_timeout', 'The run time budget is exhausted; this course remains pending for retry.');
           const payload = await aiJSON({
-            model: process.env.OPENAI_DAILY_MATERIAL_MODEL || 'gpt-4.1', max_output_tokens: 5500,
+            model: process.env.OPENAI_DAILY_MATERIAL_MODEL || 'gpt-4.1', temperature: 0.3, max_output_tokens: 5500,
             text: { format: lessonFormat },
             instructions: visualInstructions + generationInstructions + ' Do not embed JSON, code fences or instructions inside any lesson string. Never pad to satisfy a length target. Every section must teach a distinct part of the objective. A correct calculation step must never be labelled a mistake. Use clear complete intermediate steps and explain why they work. If an existing draft topic is below the required class level, teach an appropriate extension or application at the required level rather than repeating a remedial-only pack.',
             input: `${progression} Teach this planned topic: ${nextTopic}\nCourse: ${course.title}\nOverview: ${course.subtitle}\nRequired level: ${classGuidance(course.id)}\nRecovery scope: ${recoveryScope}\nCurriculum:\n${curriculum}\nDate: ${date}\nAvoid repeating these recent lessons: ${(previous || []).slice(0, 25).map((row: any) => row.title).join('; ')}\n${correction}`,
-          }, Math.min(70000, remaining - 35000));
+          }, Math.min(70000, remaining - 45000));
           previousCandidate = payload;
           latestCandidate = payload;
           const candidate = validateLesson(payload);
           if (!candidate.visuals?.length) throw new GenerationError('lesson_validation', 'A relevant teaching diagram is required for the new lesson pack.');
-          await reviewLesson(candidate, course, Math.min(35000, deadline - Date.now() - 10000));
+          await reviewLesson(candidate, course, Math.min(45000, deadline - Date.now() - 10000));
           lesson = candidate;
           break;
         } catch (error) {
