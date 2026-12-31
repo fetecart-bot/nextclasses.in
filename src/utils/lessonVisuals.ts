@@ -8,6 +8,14 @@ export function validVisual(v: any): v is LessonVisual {
   if (v.kind === 'fraction') return [2,4].includes(v.values.length) && v.values.every(Number.isInteger) && [0,...(v.values.length===4?[2]:[])].every(i=>v.values[i+1]>=2 && v.values[i+1]<=12 && v.values[i]>=0 && v.values[i]<=v.values[i+1]);
   return v.values.length >= 3 && v.values.length <= 5 && v.values[0] < v.values[1] && v.values[1]-v.values[0] <= 20 && v.values.slice(2).every((n: number) => n >= v.values[0] && n <= v.values[1]) && (v.labels.length === 0 || v.labels.length === v.values.length-2) && v.labels.every((label: string) => label.length <= 18);
 }
+export const ORGANISM_ATLAS_URL = 'https://www.nextclasses.in/lesson-visuals/food-chain-organisms-v1.png';
+function organism(label: string) {
+ if (/grasshopper|टिड्डा/i.test(label)) return 1;
+ if (/\bgrass\b|घास/i.test(label)) return 0;
+ if (/\bfrog\b|मेंढक/i.test(label)) return 2;
+ if (/\bsnake\b|साँप|सांप/i.test(label)) return 3;
+ return -1;
+}
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 function text(label: string, x: number, y: number, width = 20) {
  const words=label.split(/\s+/), lines:string[]=[];let line='';
@@ -19,11 +27,11 @@ export function lessonVisualSVG(v: LessonVisual) {
  if(!validVisual(v))return '';
  let shapes='';
  if(v.kind==='flow'||v.kind==='comparison'){
-  const count=v.labels.length,cols=Math.min(count,3),rows=Math.ceil(count/cols),w=180,h=120;
-  const pos=v.labels.map((_,i)=>({x:40+(i%cols)*225,y:35+Math.floor(i/cols)*180}));
-  shapes=v.labels.map((label,i)=>{const {x,y}=pos[i];return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${i%2?'#e1f6fb':'#fff0dc'}" stroke="#247b94" stroke-width="2"/>`+text(label,x+w/2,y+32,19);}).join('');
+  const count=v.labels.length,cols=Math.min(count,3),rows=Math.ceil(count/cols),w=180,h=160;
+  const pos=v.labels.map((_,i)=>({x:40+(i%cols)*225,y:35+Math.floor(i/cols)*220}));
+  shapes=v.labels.map((label,i)=>{const {x,y}=pos[i];return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${i%2?'#e1f6fb':'#fff0dc'}" stroke="#247b94" stroke-width="2"/>`+(organism(label)>=0?`<svg x="${x+45}" y="${y+8}" width="90" height="90" viewBox="${organism(label)%2*627} ${Math.floor(organism(label)/2)*627} 627 627" overflow="hidden"><use href="#nc-organism-atlas"/></svg>`:'')+text(label,x+w/2,y+(organism(label)>=0?115:40),19);}).join('');
   if(v.kind==='flow') shapes+=pos.slice(0,-1).map((p,i)=>{const q=pos[i+1];return q.y===p.y?`<path d="M${p.x+w+4},${p.y+h/2} H${q.x-10}" stroke="#d16914" stroke-width="3" marker-end="url(#nc-lesson-arrow)"/>`:`<path d="M${p.x+w/2},${p.y+h+3} V${p.y+h+24} H${q.x+w/2} V${q.y-9}" fill="none" stroke="#d16914" stroke-width="3" marker-end="url(#nc-lesson-arrow)"/>`;}).join('');
-  return wrap(v,shapes,rows*180+10);
+  return wrap(v,shapes,rows*220+10);
  }
  if(v.kind==='fraction'){
   const count=v.values.length/2;
@@ -42,5 +50,5 @@ export function lessonVisualSVG(v: LessonVisual) {
  return wrap(v,shapes,200);
 }
 function wrap(v: LessonVisual, shapes: string, h: number) {
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${h}" role="img" aria-label="${esc(v.title)}"><title>${esc(v.title)}</title><defs><marker id="nc-lesson-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#d16914"/></marker></defs><rect width="720" height="${h}" rx="16" fill="#f8fbff"/>${shapes}</svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${h}" role="img" aria-label="${esc(v.title)}"><title>${esc(v.title)}</title><defs>${shapes.includes('#nc-organism-atlas') ? `<image id="nc-organism-atlas" href="${ORGANISM_ATLAS_URL}" width="1254" height="1254"/>` : ''}<marker id="nc-lesson-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#d16914"/></marker></defs><rect width="720" height="${h}" rx="16" fill="#f8fbff"/>${shapes}</svg>`;
 }

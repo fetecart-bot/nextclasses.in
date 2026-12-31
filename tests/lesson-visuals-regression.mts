@@ -10,7 +10,7 @@ const visuals:LessonVisual[]=[
 ];
 assert.ok(validVisual({...visuals[0],values:[1,2,2,4]}));
 assert.equal((lessonVisualSVG({...visuals[0],values:[1,2,2,4]}).match(/<rect x=/g)||[]).length,6);
-for(const v of visuals){assert.ok(validVisual(v));const svg=lessonVisualSVG(v);assert.ok(svg.includes('<svg'));assert.ok(!svg.includes('NaN'));}
+for(const v of visuals){assert.ok(validVisual(v));const svg=lessonVisualSVG(v);assert.ok(svg.includes('<svg'));assert.ok(!svg.includes('NaN'));if(v.kind==='flow')assert.ok(svg.includes('food-chain-organisms-v1.png'));}
 for(const values of [[4,3],[1,0],[1,13],[-1,4]])assert.equal(validVisual({...visuals[0],values}),false);
 assert.equal(validVisual({...visuals[1],values:[0,0,0]}),false);
 assert.equal(validVisual({...visuals[1],values:[0,5,8]}),false);
@@ -18,6 +18,6 @@ assert.equal(validVisual({...visuals[1],values:[0,100,3]}),false);
 const attack={...visuals[2],labels:['<script>alert(1)</script>','<img src=x onerror=alert(1)>']};
 const safe=lessonVisualSVG(attack);assert.ok(!safe.includes('<script>'));assert.ok(!safe.includes('<img'));assert.ok(safe.includes('&lt;'));
 const html=dailyStudyMaterialHTML({id:'test',date:'2026-12-31',courseId:'test',courseTitle:'Test course',title:'<script>bad</script>',focus:'Safe render',lesson:['<img src=x>'],practice:['Task'],answers:['Answer'],estimatedMinutes:25,visuals},'<img src=x>');
-assert.ok(!html.includes('<script>'));assert.ok(!html.includes('<img'));assert.equal((html.match(/<svg/g)||[]).length,4);
+assert.ok(!html.includes('<script>'));assert.ok(!html.includes('<img'));assert.equal((html.match(/<svg xmlns=/g)||[]).length,4);
 writeFileSync('../../output/2026-12-31-generator-repair/Visuals-Preview.html',html);
 console.log('PASS: diagram geometry bounds, correct fraction shading, labelled safe SVG, escaped text and printable download diagrams.');
