@@ -52,11 +52,12 @@ export default async function handler(req: any, res: any) {
     const runId = crypto.randomUUID();
     const results = await Promise.allSettled(courses.map(async course => {
       let claimed = false;
+      let latestCandidate: unknown;
       const record = async (status: string, code: string | null = null, message: string | null = null) => {
         if (!claimed) return;
         await database(`lesson_generation_runs?course_id=eq.${encodeURIComponent(course.id)}&material_date=eq.${date}&run_id=eq.${runId}`, {
           method: 'PATCH', headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ status, error_code: code, error_message: message, updated_at: new Date().toISOString() }),
+          body: JSON.stringify({ status, error_code: code, error_message: message, updated_at: new Date().toISOString(), diagnostics: { author_model: process.env.OPENAI_DAILY_MATERIAL_MODEL || 'gpt-4.1', reviewer_model: process.env.OPENAI_LESSON_REVIEW_MODEL || 'gpt-4.1', ...(status === 'failed' && latestCandidate ? { last_candidate: latestCandidate } : {}) } }),
         });
       };
       // Atomic lease stops overlapping cron/manual invocations from double-generating a course.
@@ -90,6 +91,7 @@ export default async function handler(req: any, res: any) {
             input: `${progression} Teach this planned topic: ${nextTopic}\nCourse: ${course.title}\nOverview: ${course.subtitle}\nRequired level: ${classGuidance(course.id)}\nRecovery scope: ${recoveryScope}\nCurriculum:\n${curriculum}\nDate: ${date}\nAvoid repeating these recent lessons: ${(previous || []).slice(0, 25).map((row: any) => row.title).join('; ')}\n${correction}`,
           }, Math.min(70000, remaining - 35000));
           previousCandidate = payload;
+          latestCandidate = payload;
           const candidate = validateLesson(payload);
           if (!candidate.visuals?.length) throw new GenerationError('lesson_validation', 'A relevant teaching diagram is required for the new lesson pack.');
           await reviewLesson(candidate, course, Math.min(35000, deadline - Date.now() - 10000));

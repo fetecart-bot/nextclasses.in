@@ -38,3 +38,6 @@ alter table public.daily_materials add column if not exists visuals jsonb not nu
 -- Applied once through the tracked production migration lesson_teaching_visuals.
 alter table public.daily_materials add constraint daily_materials_visuals_array
   check (jsonb_typeof(visuals)='array' and jsonb_array_length(visuals)<=2);
+
+-- Diagnostics remain server-only under the same RLS and grants.
+alter table public.lesson_generation_runs add column if not exists diagnostics jsonb not null default '{}'::jsonb;
