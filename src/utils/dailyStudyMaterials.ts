@@ -1,3 +1,4 @@
+import { lessonVisualSVG, type LessonVisual } from './lessonVisuals';
 import { GRADUATE_EXAM_PRACTICE } from '../data/graduateExamPractice';
 import { COURSES_DATA } from '../data';
 
@@ -12,6 +13,7 @@ export interface DailyStudyMaterial {
   practice: string[];
   answers: string[];
   estimatedMinutes: number;
+  visuals?: LessonVisual[];
 }
 
 const TOPICS: Record<string, Array<{ title: string; focus: string; lesson: string[]; practice: string[]; answers: string[] }>> = {
@@ -55,9 +57,14 @@ export function getDailyStudyMaterial(courseId: string, date = new Date()): Dail
   return { id: `${courseId}-${dateKey}`, date: dateKey, courseId, courseTitle, ...topic, estimatedMinutes: 30 };
 }
 
+export function dailyStudyMaterialHTML(material: DailyStudyMaterial, studentName = 'Student') {
+  const escape = (text: string) => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+  const list = (items: string[], ordered = false) => `<${ordered ? 'ol' : 'ul'}>${items.map((item) => `<li>${escape(item)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>`;
+  const visuals = (material.visuals || []).map(v => { const svg=lessonVisualSVG(v); return svg ? `<figure><h3>${escape(v.title)}</h3>${svg}<figcaption>${escape(v.caption)}</figcaption></figure>` : ''; }).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${escape(material.title)}</title><style>body{font-family:Arial,sans-serif;max-width:800px;margin:40px auto;line-height:1.55;color:#172033}h1{color:#ea580c}section{margin:24px 0;padding:18px;border:1px solid #ddd;border-radius:12px}.meta{color:#64748b}svg{width:100%;height:auto}figure{break-inside:avoid;margin:20px 0}figcaption{font-size:14px}@media print{body{margin:20px}}</style></head><body><h1>${escape(material.title)}</h1><p class="meta">${escape(material.courseTitle)}<br>${escape(material.date)} • ${material.estimatedMinutes} minutes • Prepared for ${escape(studentName)}</p><section><h2>Today’s focus</h2><p>${escape(material.focus)}</p>${list(material.lesson)}${visuals}</section><section><h2>Practice</h2>${list(material.practice, true)}</section><section><h2>Answer guide</h2>${list(material.answers, true)}</section><p>Nextclasses.in • Review your answers before moving to the next lesson.</p></body></html>`;
+}
 export function downloadDailyStudyMaterial(material: DailyStudyMaterial, studentName = 'Student') {
-  const list = (items: string[], ordered = false) => `<${ordered ? 'ol' : 'ul'}>${items.map((item) => `<li>${item}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>`;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${material.title}</title><style>body{font-family:Arial,sans-serif;max-width:800px;margin:40px auto;line-height:1.55;color:#172033}h1{color:#ea580c}section{margin:24px 0;padding:18px;border:1px solid #ddd;border-radius:12px}.meta{color:#64748b}@media print{body{margin:20px}}</style></head><body><h1>${material.title}</h1><p class="meta">${material.courseTitle}<br>${material.date} • ${material.estimatedMinutes} minutes • Prepared for ${studentName}</p><section><h2>Today’s focus</h2><p>${material.focus}</p>${list(material.lesson)}</section><section><h2>Practice</h2>${list(material.practice, true)}</section><section><h2>Answer guide</h2>${list(material.answers, true)}</section><p>Nextclasses.in • Review your answers before moving to the next lesson.</p></body></html>`;
+  const html = dailyStudyMaterialHTML(material, studentName);
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

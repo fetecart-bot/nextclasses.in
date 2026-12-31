@@ -1,3 +1,5 @@
+import LessonVisuals from './LessonVisuals';
+import type { LessonVisual } from '../utils/lessonVisuals';
 import TuitionClassPromotion from './TuitionClassPromotion';
 import YogaPortal from './YogaPortal';
 import { YOGA_COURSE_ID } from '../data/yogaProgramme';
@@ -50,7 +52,7 @@ interface StudentPortalModalProps {
 
 type PortalDailyMaterial = {
   id?: string; date: string; title: string; focus: string;
-  lesson: string[]; practice: string[]; answers: string[];
+  lesson: string[]; practice: string[]; answers: string[]; visuals?: LessonVisual[];
 };
 
 // Course-specific Curriculums
@@ -2269,7 +2271,7 @@ function StandardStudentPortalModal({
       const payload = await response.json().catch(() => ({}));
       if (requestId !== materialRequestRef.current) return;
       if (!response.ok) throw new Error(payload.error || 'Unable to load daily materials');
-      setCloudDailyMaterials((payload.materials || []).map((item: any) => ({ id: item.id, date: item.material_date, title: item.title, focus: item.focus, lesson: item.lesson || [], practice: item.practice || [], answers: item.answers || [] })));
+      setCloudDailyMaterials((payload.materials || []).map((item: any) => ({ id: item.id, date: item.material_date, title: item.title, focus: item.focus, lesson: item.lesson || [], practice: item.practice || [], answers: item.answers || [], visuals: item.visuals || [] })));
       setCompletedMaterialIds((payload.progress || []).filter((item: any) => item.completed_at).map((item: any) => item.material_id));
     } catch {
       if (requestId !== materialRequestRef.current) return;
@@ -2824,6 +2826,7 @@ function StandardStudentPortalModal({
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <section className="p-5 rounded-2xl bg-[#111827] border border-[#233047]"><h4 className="font-extrabold text-white mb-3 flex items-center gap-2"><BookOpen className="w-4 h-4 text-orange-400" />{translateUI("Lesson notes")}</h4><ul className="space-y-3 text-sm text-neutral-300">{material.lesson.map((item) => <li key={item} className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /><span>{item}</span></li>)}</ul></section>
+                    <LessonVisuals visuals={material.visuals} />
                     <section className="p-5 rounded-2xl bg-[#111827] border border-[#233047]"><h4 className="font-extrabold text-white mb-3 flex items-center gap-2"><Target className="w-4 h-4 text-orange-400" />{translateUI("Practice activity")}</h4><ol className="space-y-3 text-sm text-neutral-300 list-decimal pl-5">{material.practice.map((item) => <li key={item}>{item}</li>)}</ol></section>
                   </div>
                   <details className="p-5 rounded-2xl bg-[#0f172a] border border-[#233047]"><summary className="font-bold text-amber-300 cursor-pointer">{translateUI("Open answer and self-check guide after completing the activity")}</summary><ol className="mt-4 space-y-2 text-sm text-neutral-300 list-decimal pl-5">{material.answers.map((item) => <li key={item}>{item}</li>)}</ol></details>

@@ -1,3 +1,5 @@
+import LessonVisuals from './LessonVisuals';
+import type { LessonVisual } from '../utils/lessonVisuals';
 import YogaResourcesAdmin from './YogaResourcesAdmin';
 import { isCourseOpenForEnrollment } from '../cataloguePolicy';
 import { useState, useEffect, useRef, FormEvent } from 'react';
@@ -31,7 +33,7 @@ import { getDailyStudyMaterial, downloadDailyStudyMaterial } from '../utils/dail
 
 type CloudDailyMaterial = {
   id: string; course_id: string; course_title: string; material_date: string;
-  title: string; focus: string; lesson: string[]; practice: string[]; answers: string[];
+  title: string; focus: string; lesson: string[]; practice: string[]; answers: string[]; visuals?: LessonVisual[];
   status: 'draft' | 'approved' | 'published' | 'rejected';
 };
 
@@ -241,6 +243,8 @@ export default function CatalogAdminModal({
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'Unable to load the cloud queue');
       setCloudMaterials(Array.isArray(payload.materials) ? payload.materials : []);
+      const failures = (payload.generationRuns || []).filter((run: any) => run.status === 'failed' || (run.status === 'in_progress' && Date.parse(run.lease_until) < Date.now()));
+      if (failures.length) setCloudQueueMessage(failures.map((run: any) => `${run.course_id.replace('course-cbse-class-', 'Class ')}: ${run.error_message || 'Generation stopped before completion; retry is needed.'}`).join(' '));
     } catch (error: any) {
       setCloudQueueMessage(error?.message || 'Unable to load the cloud queue');
     } finally { setCloudQueueLoading(false); }
@@ -253,14 +257,14 @@ export default function CatalogAdminModal({
     setCloudQueueLoading(true);
     setCloudQueueMessage(null);
     try {
-      const response = await fetch('/api/daily-materials-cron', { method: 'POST', headers: { 'x-admin-key': getStoredPassword(), 'Content-Type': 'application/json' }, body: JSON.stringify(courseId ? { courseId, improveDraft: true } : {}), signal: AbortSignal.timeout(70000) });
+      const response = await fetch('/api/daily-materials-cron', { method: 'POST', headers: { 'x-admin-key': getStoredPassword(), 'Content-Type': 'application/json' }, body: JSON.stringify(courseId ? { courseId, improveDraft: true } : {}), signal: AbortSignal.timeout(295000) });
       const payload = await response.json().catch(() => ({}));
       await loadCloudMaterials();
       const details = (payload.failureDetails || []).map((item: { course: string; message: string }) => `${item.course}: ${item.message}`).join(' ');
       const coverage = (payload.courseStatus || []).map((item: { course: string; status: string }) => `${item.course}: ${item.status.replaceAll('_', ' ')}`).join(' · ');
       const ready = payload.drafts ? `${payload.drafts} course lesson drafts ready for review. ` : '';
       setCloudQueueMessage(response.ok
-        ? (ready || 'No new drafts: today’s lessons already exist or the course plan is complete. ') + (payload.remaining ? `${payload.remaining} more courses remain. Click Generate again to process them.` : 'One lesson per course per day.') + (coverage ? ` Today’s course status: ${coverage}` : '')
+        ? (ready || 'No new drafts: check the individual course statuses below. ') + (payload.remaining ? `${payload.remaining} more courses remain. Click Generate again to process them.` : 'Every eligible enrolled course was checked; new lessons remain drafts for your approval.') + (coverage ? ` Today’s course status: ${coverage}` : '')
         : ready + (payload.error || details || `Some lessons could not be generated: ${(payload.failures || []).join(', ')}. Please retry.`));
     } catch { setCloudQueueMessage('Generation unavailable. Please retry.'); }
     finally { cloudGeneratingRef.current = false; setCloudGenerating(false); setCloudQueueLoading(false); }
@@ -277,7 +281,7 @@ export default function CatalogAdminModal({
     try {
       const response = await fetch('/api/daily-materials', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', 'x-admin-key': getStoredPassword() },
-        body: JSON.stringify({ id: material.id, status, title: material.title, focus: material.focus, lesson: material.lesson, practice: material.practice, answers: material.answers }),
+        body: JSON.stringify({ id: material.id, status, title: material.title, focus: material.focus, lesson: material.lesson, practice: material.practice, answers: material.answers, visuals: material.visuals }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'Unable to update material');
@@ -3107,6 +3111,7 @@ export default function CatalogAdminModal({
                           <textarea value={material[field].join('\n')} onChange={(e) => updateCloudMaterial(material.id, { [field]: e.target.value.split('\n') })} rows={3} className="mt-1 w-full px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-700 text-xs text-neutral-300" />
                         </div>
                       ))}
+                      <LessonVisuals visuals={material.visuals} />
                       <div className="flex flex-wrap justify-end gap-2">
                         {material.status === 'draft' && <button type="button" disabled={cloudGenerating || !!cloudSavingId} onClick={() => saveCloudMaterial(material, 'draft')} className="px-3 py-2 rounded-lg border border-neutral-500 text-xs font-bold text-white">Save draft</button>}
                         {material.status === 'draft' && <button type="button" disabled={cloudGenerating || !!cloudSavingId} onClick={() => generateCloudMaterials(material.course_id)} className="px-3 py-2 rounded-lg border border-orange-500 text-xs font-bold text-orange-300">Improve draft</button>}
