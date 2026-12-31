@@ -5,7 +5,7 @@ export type LessonVisual = {
 export function validVisual(v: any): v is LessonVisual {
   if (!v || !['flow','comparison','fraction','number_line'].includes(v.kind) || typeof v.title !== 'string' || !v.title.trim() || v.title.length > 100 || typeof v.caption !== 'string' || v.caption.length < 20 || v.caption.length > 500 || !Array.isArray(v.labels) || v.labels.length > 6 || v.labels.some((s: any) => typeof s !== 'string' || !s.trim() || s.length > 80) || !Array.isArray(v.values) || v.values.some((n: any) => !Number.isFinite(n))) return false;
   if (v.kind === 'flow' || v.kind === 'comparison') return v.labels.length >= 2 && v.values.length === 0;
-  if (v.kind === 'fraction') return v.values.length === 2 && v.values.every(Number.isInteger) && v.values[1] >= 2 && v.values[1] <= 12 && v.values[0] >= 0 && v.values[0] <= v.values[1];
+  if (v.kind === 'fraction') return [2,4].includes(v.values.length) && v.values.every(Number.isInteger) && [0,...(v.values.length===4?[2]:[])].every(i=>v.values[i+1]>=2 && v.values[i+1]<=12 && v.values[i]>=0 && v.values[i]<=v.values[i+1]);
   return v.values.length >= 3 && v.values.length <= 5 && v.values[0] < v.values[1] && v.values[1]-v.values[0] <= 20 && v.values.slice(2).every((n: number) => n >= v.values[0] && n <= v.values[1]) && (v.labels.length === 0 || v.labels.length === v.values.length-2) && v.labels.every((label: string) => label.length <= 18);
 }
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
@@ -26,9 +26,12 @@ export function lessonVisualSVG(v: LessonVisual) {
   return wrap(v,shapes,rows*180+10);
  }
  if(v.kind==='fraction'){
-  const [n,d]=v.values,w=600/d;
-  shapes=Array.from({length:d},(_,i)=>`<rect x="${60+i*w}" y="45" width="${w}" height="80" fill="${i<n?'#27a7c1':'#ffffff'}" stroke="#14233f" stroke-width="2"/>`).join('')+text(`${n} shaded out of ${d} equal parts`,360,165,50);
-  return wrap(v,shapes,205);
+  const count=v.values.length/2;
+  for(let row=0;row<count;row++) {
+   const [n,d]=v.values.slice(row*2,row*2+2),w=600/d,y=35+row*120;
+   shapes+=Array.from({length:d},(_,i)=>`<rect x="${60+i*w}" y="${y}" width="${w}" height="60" fill="${i<n?'#27a7c1':'#ffffff'}" stroke="#14233f" stroke-width="2"/>`).join('')+text(`${n}/${d}: ${n} of ${d} equal parts shaded`,360,y+88,50);
+  }
+  return wrap(v,shapes,count*120+20);
  }
  const [min,max,...points]=v.values,toX=(n:number)=>60+(n-min)/(max-min)*600;
  shapes='<path d="M60,130 H660" stroke="#14233f" stroke-width="3"/>';

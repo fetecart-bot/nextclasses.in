@@ -8,6 +8,8 @@ const visuals:LessonVisual[]=[
  {kind:'flow',title:'A food chain',caption:'The arrows point from the food to the animal that eats it, showing transfer of food energy.',labels:['Grass','Grasshopper','Frog','Snake'],values:[]},
  {kind:'comparison',title:'Biotic and abiotic',caption:'The living components and the non-living components interact in the same ecosystem.',labels:['Biotic: plants and animals','Abiotic: sunlight and water'],values:[]},
 ];
+assert.ok(validVisual({...visuals[0],values:[1,2,2,4]}));
+assert.equal((lessonVisualSVG({...visuals[0],values:[1,2,2,4]}).match(/<rect x=/g)||[]).length,6);
 for(const v of visuals){assert.ok(validVisual(v));const svg=lessonVisualSVG(v);assert.ok(svg.includes('<svg'));assert.ok(!svg.includes('NaN'));}
 for(const values of [[4,3],[1,0],[1,13],[-1,4]])assert.equal(validVisual({...visuals[0],values}),false);
 assert.equal(validVisual({...visuals[1],values:[0,0,0]}),false);
