@@ -1,4 +1,4 @@
--- Server-only run diagnostics and a six-minute per-course lease.
+-- Server-only run diagnostics and a fifteen-minute per-course lease.
 create table if not exists public.lesson_generation_runs (
   material_date date not null,
   course_id text not null,
@@ -19,7 +19,7 @@ returns boolean language plpgsql security invoker set search_path = '' as $$
 declare claimed integer;
 begin
   insert into public.lesson_generation_runs (material_date, course_id, run_id, status, lease_until)
-  values (p_material_date, p_course_id, p_run_id, 'in_progress', now() + interval '6 minutes')
+  values (p_material_date, p_course_id, p_run_id, 'in_progress', now() + interval '15 minutes')
   on conflict (material_date, course_id) do update
     set run_id = excluded.run_id, status = 'in_progress',
         run_count = public.lesson_generation_runs.run_count + 1,

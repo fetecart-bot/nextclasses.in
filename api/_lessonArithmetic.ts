@@ -1,6 +1,6 @@
 // Conservative checks for explicit, isolated numeric equations. Never evaluate model code.
 export function arithmeticError(text: string): string | null {
- const source=text.replace(/−/g,'-').replace(/(?<=\d),(?=\d{3}(?:\D|$))/g,'');
+ const source=text.replace(/−/g,'-').replace(/\bdivided\s+by\b/gi,'÷').replace(/\bmultiplied\s+by\b/gi,'×').replace(/(?<=\d),(?=\d{3}(?:\D|$))/g,'');
  const literal='-?\\d+(?:\\.\\d+)?(?:\\/-?\\d+(?:\\.\\d+)?)?';
  const expression=new RegExp(`(?<![\\d./])(${literal})(?:\\s*([+×*÷x])\\s*(${literal}))?\\s*(=|<|>)\\s*(${literal})(?![\\d/]|\\.\\d)`,'g');
  const value=(s:string)=>{const [a,b]=s.split('/').map(Number);return b===undefined?a:a/b;};
@@ -13,7 +13,7 @@ export function arithmeticError(text: string): string | null {
   const a=value(m[1]),b=m[3]?value(m[3]):0,right=value(m[5]);
   const left=m[2]?({'+':()=>a+b,'×':()=>a*b,'*':()=>a*b,'x':()=>a*b,'÷':()=>a/b}[m[2]]!()):a;
   if(!Number.isFinite(left)||!Number.isFinite(right))return 'A numeric equation divides by zero or has an undefined value.';
-  const tolerance=1e-9*Math.max(1,Math.abs(left),Math.abs(right));
+  const tolerance=Number.isSafeInteger(left)&&Number.isSafeInteger(right)?0:1e-9*Math.max(1,Math.abs(left),Math.abs(right));
   let correct=m[4]==='='?Math.abs(left-right)<=tolerance:m[4]==='<'?left<right:left>right;
   const remainder=after.match(/^\s*[,;(]?\s*(?:with\s+)?remainder\s+(\d+)/i);
   if (m[4]==='=' && m[2]==='÷' && remainder && Number.isInteger(a) && Number.isInteger(b) && b>0 && Number.isInteger(right)) {

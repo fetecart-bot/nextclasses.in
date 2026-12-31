@@ -1,6 +1,6 @@
 import { validateLesson, reviewLesson, qualityMarker, GenerationError } from './_lessonQuality.js';
 import { COURSES_DATA } from '../src/data.js';
-export const config = { maxDuration: 120 };
+export const config = { maxDuration: 300 };
 
 import { EMAIL_FROM, SUPPORT_EMAIL } from '../src/emailIdentity.js';
 import { isCourseOpenForEnrollment } from '../src/cataloguePolicy.js';

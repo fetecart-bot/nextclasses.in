@@ -257,7 +257,7 @@ export default function CatalogAdminModal({
     setCloudQueueLoading(true);
     setCloudQueueMessage(null);
     try {
-      const response = await fetch('/api/daily-materials-cron', { method: 'POST', headers: { 'x-admin-key': getStoredPassword(), 'Content-Type': 'application/json' }, body: JSON.stringify(courseId ? { courseId, improveDraft: true } : {}), signal: AbortSignal.timeout(295000) });
+      const response = await fetch('/api/daily-materials-cron', { method: 'POST', headers: { 'x-admin-key': getStoredPassword(), 'Content-Type': 'application/json' }, body: JSON.stringify(courseId ? { courseId, improveDraft: true } : {}), signal: AbortSignal.timeout(795000) });
       const payload = await response.json().catch(() => ({}));
       await loadCloudMaterials();
       const details = (payload.failureDetails || []).map((item: { course: string; message: string }) => `${item.course}: ${item.message}`).join(' ');
