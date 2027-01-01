@@ -1,4 +1,13 @@
 export const HINDI_MOBILE_SIGNUP:Record<string,string>={
+ 'Online AI':'ऑनलाइन AI',
+ 'Offline Course Assistant':'ऑफ़लाइन कोर्स सहायक',
+ 'Offline pack unavailable':'ऑफ़लाइन सामग्री उपलब्ध नहीं',
+ 'What are the core topics covered in this course?':'इस कोर्स में कौन से मुख्य विषय हैं?',
+ 'How should I pace my weekly study schedule?':'हर हफ्ते पढ़ाई का समय कैसे बाँटूँ?',
+ 'Can you explain the most challenging concept with an example?':'कोई कठिन बात एक उदाहरण से समझाएँ।',
+ 'How do I test my knowledge with mock practice?':'अभ्यास करके अपनी समझ कैसे जाँचूँ?',
+ 'Close mentor':'मेंटर बंद करें',
+ 'Type your question here':'यहाँ अपना सवाल लिखें',
  'State-board student':'राज्य बोर्ड का विद्यार्थी',
  'Create account with mobile number':'मोबाइल नंबर से खाता बनाएँ',
  'No email or SMS OTP needed. Use your own mobile number and a new NextClasses password. Email can be added later for daily materials.':'ईमेल या SMS का OTP नहीं चाहिए। अपना मोबाइल नंबर और NextClasses के लिए नया पासवर्ड भरें। रोज़ की पढ़ाई की सामग्री पाने के लिए ईमेल बाद में जोड़ सकते हैं।',

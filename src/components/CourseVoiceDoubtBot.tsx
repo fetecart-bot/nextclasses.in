@@ -538,7 +538,7 @@ export const CourseVoiceDoubtBot: React.FC<CourseVoiceDoubtBotProps> = ({
       const fallbackExchange: DoubtExchange = {
         id: `doubt-fb-${Date.now()}`,
         question: questionText.trim(),
-        writtenAnswer: offlineAnswer?.writtenAnswer || `### Offline Course Assistant\n\nThe downloaded pack is unavailable. Reconnect once to save ${course.title} for offline use.`,
+        writtenAnswer: offlineAnswer?.writtenAnswer || `### Offline Course Assistant\n\nThe downloaded pack is unavailable. Reconnect once to save ${translateUI(course.title)} for offline use.`,
         spokenScript: offlineAnswer?.spokenScript || `Please reconnect once to save your course for offline use.`,
         keyTakeaway: offlineAnswer?.keyTakeaway || 'Reconnect once to download the course pack.',
         language: selectedLanguage,
@@ -657,18 +657,18 @@ export const CourseVoiceDoubtBot: React.FC<CourseVoiceDoubtBotProps> = ({
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-[10px] font-mono text-emerald-300">
                   <Radio className="w-2.5 h-2.5 text-emerald-400 animate-pulse" />{translateUI("ChatGPT Voice Mentor")}</span>
                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-semibold ${isOnline ? 'bg-sky-950/70 border-sky-500/40 text-sky-300' : 'bg-amber-950/70 border-amber-500/40 text-amber-300'}`}>
-                  {isOnline ? 'Online AI' : offlineReady ? 'Offline Course Assistant' : 'Offline pack unavailable'}
+                  {translateUI(isOnline ? 'Online AI' : offlineReady ? 'Offline Course Assistant' : 'Offline pack unavailable')}
                 </span>
               </div>
               <p className="text-xs text-neutral-400 truncate">
-                {course.title}
+                {translateUI(course.title)}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <a
-              href={`https://wa.me/918792134951?text=${encodeURIComponent(`Hi Nextclasses Mentor, I have a doubt regarding the "${course.title}" course.`)}`}
+              href={`https://wa.me/918792134951?text=${encodeURIComponent(`Hi Nextclasses Mentor, I have a doubt regarding the "${translateUI(course.title)}" course.`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-800 text-emerald-400 hover:bg-emerald-900 text-xs font-medium transition-colors"
@@ -679,6 +679,7 @@ export const CourseVoiceDoubtBot: React.FC<CourseVoiceDoubtBotProps> = ({
             </a>
             <button
               type="button"
+              aria-label={translateUI('Close mentor')}
               onClick={() => {
                 stopAudioPlayback();
                 onClose();
@@ -762,11 +763,11 @@ export const CourseVoiceDoubtBot: React.FC<CourseVoiceDoubtBotProps> = ({
                     <button
                       key={idx}
                       type="button"
-                      onClick={() => handleAskDoubt(doubt)}
+                      onClick={() => handleAskDoubt(translateUI(doubt))}
                       className="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 hover:border-orange-500/40 text-xs text-left text-neutral-300 hover:text-white transition-all cursor-pointer flex items-center gap-1.5 group"
                     >
                       <Lightbulb className="w-3.5 h-3.5 text-amber-400 shrink-0 group-hover:scale-110 transition-transform" />
-                      <span>{doubt}</span>
+                      <span>{translateUI(doubt)}</span>
                     </button>
                   ))}
                 </div>
@@ -957,7 +958,7 @@ export const CourseVoiceDoubtBot: React.FC<CourseVoiceDoubtBotProps> = ({
                     }
                   }
                 }}
-                placeholder={`Or type doubt in ${selectedLanguage.toUpperCase()} / English...`}
+                placeholder={translateUI('Type your question here')}
                 className="w-full bg-neutral-950 border border-neutral-700/80 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-orange-500 transition-colors pr-10"
               />
               <button

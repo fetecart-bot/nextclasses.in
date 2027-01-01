@@ -2228,7 +2228,7 @@ function StandardStudentPortalModal({
     }
   }, [user]);
 
-  const [activeTab, setActiveTab] = useState<'lessons' | 'daily' | 'dispatches' | 'mock_tests' | 'badges' | 'prompts' | 'certificate' | 'review'>(GRADUATE_EXAM_COURSES.some((course) => course.id === defaultCourse) ? 'daily' : 'lessons');
+  const [activeTab, setActiveTab] = useState<'lessons' | 'daily' | 'dispatches' | 'mock_tests' | 'badges' | 'prompts' | 'certificate' | 'review'>(/^course-cbse-class-(?:[5-9]|1[0-2])$/.test(defaultCourse) || GRADUATE_EXAM_COURSES.some((course) => course.id === defaultCourse) ? 'daily' : 'lessons');
   const [copiedPromptIndex, setCopiedPromptIndex] = useState<number | null>(null);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
   const [isSendingWhatsApp, setIsSendingWhatsApp] = useState(false);
