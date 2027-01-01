@@ -1,3 +1,4 @@
+import {loginIdentifier} from './_mobileIdentity.js';
 import { sendTuitionLifetimeReceipt } from './_tuitionReceiptEmail.js';
 import { activateVerifiedTuitionPayment } from './_tuitionBilling.js';
 import crypto from 'node:crypto';
@@ -14,7 +15,7 @@ export default async function handler(req:any,res:any) {
  if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});
  if(req.body?.action==='create-order' && process.env.NEXTCLASSES_TUITION_LIFETIME_ENABLED!=='true')return res.status(503).json({error:'Lifetime tuition checkout is being prepared. Contact support; do not pay through an unrelated course.'});
  try {
-  const identifier=String(req.body?.identifier||'').trim().toLowerCase(),password=String(req.body?.password||''),courseId=String(req.body?.courseId||'');
+  const identifier=loginIdentifier(req.body?.identifier),password=String(req.body?.password||''),courseId=String(req.body?.courseId||'');
   const match=courseId.match(/^course-cbse-class-([5-9]|1[0-2])$/);if(!match||!identifier||!password)return res.status(400).json({error:'Sign in and choose your assigned school class.'});
   const pattern=encodeURIComponent(identifier.replace(/([\\%_*])/g,'\\$1'));
   const students=await supabaseRequest(`students?or=(username.ilike.${pattern},email.eq.${encodeURIComponent(identifier)})&active=eq.true&limit=1`);const student=students?.[0];

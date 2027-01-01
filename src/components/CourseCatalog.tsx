@@ -45,6 +45,8 @@ export default function CourseCatalog({
         query === '' ||
         course.title.toLowerCase().includes(query) ||
         course.subtitle.toLowerCase().includes(query) ||
+        getCourseTranslation(course).title.toLowerCase().includes(query) ||
+        getCourseTranslation(course).subtitle.toLowerCase().includes(query) ||
         course.toolsCovered.some(t => t.toLowerCase().includes(query));
 
       return matchesCategory && matchesLevel && matchesSearch;
@@ -61,7 +63,7 @@ export default function CourseCatalog({
     }
 
     return list;
-  }, [courses, activeCategory, selectedLevel, searchQuery]);
+  }, [courses, activeCategory, selectedLevel, searchQuery, currentLanguage.code]);
 
   const shouldLimitCatalog = activeCategory === 'all' && !searchQuery && selectedLevel === 'all' && !showAllCourses;
   const visibleCourses = shouldLimitCatalog ? filteredCourses.slice(0, 9) : filteredCourses;

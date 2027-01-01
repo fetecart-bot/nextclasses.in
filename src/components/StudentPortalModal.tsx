@@ -1,3 +1,4 @@
+import StudentEmailDelivery from './StudentEmailDelivery';
 import LessonVisuals from './LessonVisuals';
 import type { LessonVisual } from '../utils/lessonVisuals';
 import TuitionClassPromotion from './TuitionClassPromotion';
@@ -2430,14 +2431,14 @@ function StandardStudentPortalModal({
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-neutral-300 uppercase tracking-wider block mb-1">{translateUI("Username or Registered Email")}</label>
+                <label className="text-[11px] font-bold text-neutral-300 uppercase tracking-wider block mb-1">{translateUI("Mobile number, username or email")}</label>
                 <div className="relative">
                   <KeyRound className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={loginIdentifier}
                     onChange={(e) => setLoginIdentifier(e.target.value)}
-                    placeholder={translateUI("Enter your username or registered email")}
+                    placeholder={translateUI("Enter your mobile number, username or email")}
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-neutral-900/90 border border-neutral-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-orange-500 transition-colors font-mono"
                     required
                   />
@@ -2507,7 +2508,7 @@ function StandardStudentPortalModal({
     >
       <div className="relative w-full max-w-5xl max-h-[94vh] flex flex-col rounded-3xl bg-[#0b101b] border border-[#1e293b] text-white shadow-2xl overflow-hidden my-auto">
         
-        <div className="shrink-0"><TuitionClassPromotion /></div>
+
         {/* Top App Header */}
         <div className="px-5 py-3.5 bg-[#0f172a] border-b border-[#1e293b] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -2621,7 +2622,7 @@ function StandardStudentPortalModal({
                 .filter((courseId) => COURSE_CURRICULUMS[courseId])
                 .map((courseId) => (
                   <option key={courseId} value={courseId}>
-                    {COURSE_CURRICULUMS[courseId].courseTitle}
+                    {translateUI(COURSE_CURRICULUMS[courseId].courseTitle)}
                   </option>
                 ))}
             </select>
@@ -2804,7 +2805,8 @@ function StandardStudentPortalModal({
         </div>
 
         {/* Tab Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0">
+          <TuitionClassPromotion /><StudentEmailDelivery/>
           {activeTab === 'daily' && (
             <div className="max-w-4xl mx-auto space-y-5">
               {cloudMaterialLoading && <div className="text-xs text-neutral-400 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{translateUI("Checking for published materials…")}</div>}

@@ -154,12 +154,12 @@ export default function StudentAuthModal({ onClose, onSuccess }: StudentAuthModa
             <div className="space-y-1">
               <label className="text-xs font-medium text-neutral-300 flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5 text-orange-400" />
-                <span>{translateUI("Username or Registered Email")}</span>
+                <span>{translateUI("Mobile number, username or email")}</span>
               </label>
               <input
                 type="text"
                 required
-                placeholder={translateUI("e.g. bijubpb78 or student email")}
+                placeholder={translateUI("Mobile number or your existing sign-in ID")}
                 value={identifier}
                 onChange={(e) => {
                   setIdentifier(e.target.value);

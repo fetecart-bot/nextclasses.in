@@ -100,7 +100,7 @@ export default function LanguageSelectorModal({ isOpen, onClose }: LanguageSelec
           {/* Quick Notice */}
           <div className="mt-5 p-3.5 rounded-xl bg-neutral-950 border border-neutral-800/80 flex items-start gap-3 text-xs text-neutral-400">
             <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <p>{translateUI("Switching language updates all course catalog cards, titles, syllabi, badges, and learning descriptions with 0 ms latency. Live classes are conducted in bilingual English + regional languages.")}</p>
+            <p>{translateUI("Changes website menus, forms and available course descriptions. Each lesson or video keeps its stated language.")}</p>
           </div>
         </div>
 

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { INDIAN_LANGUAGES, SupportedLanguage, UI_TRANSLATIONS, COURSE_TRANSLATIONS } from '../data/translations';
 import { COURSES_DATA } from '../data';
 import { HINDI_UI } from '../data/hindiUI';
+import { hindiMessage } from '../utils/hindiMessages';
 import { Course } from '../types';
 
 interface LanguageContextType {
@@ -52,6 +53,10 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (currentLanguage.code === 'en') {
       return fallback || UI_TRANSLATIONS[key]?.en || key;
     }
+    if (currentLanguage.code === 'hi') {
+      const message = hindiMessage(key);
+      if (message) return message;
+    }
     const dict = UI_TRANSLATIONS[key];
     if (dict && dict[currentLanguage.code]) {
       return dict[currentLanguage.code];
@@ -66,6 +71,10 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const getCourseTranslation = (course: Course) => {
+    if (currentLanguage.code === 'hi') return {
+      title: t(course.title), subtitle: t(course.subtitle),
+      badge: course.badge ? t(course.badge) : course.badge,
+    };
     if (currentLanguage.code === 'en') {
       return {
         title: course.title,

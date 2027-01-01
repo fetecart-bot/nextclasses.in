@@ -1,3 +1,4 @@
+import {loginIdentifier} from './_mobileIdentity.js';
 import { validateLesson, reviewLesson, qualityMarker, GenerationError } from './_lessonQuality.js';
 import { COURSES_DATA } from '../src/data.js';
 export const config = { maxDuration: 300 };
@@ -105,7 +106,7 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ success: true });
     }
     if (req.method === 'POST') {
-      const identifier = String(req.body?.identifier || '').trim().toLowerCase();
+      const identifier = loginIdentifier(req.body?.identifier);
       const password = String(req.body?.password || '').trim();
       const courseId = String(req.body?.courseId || '');
       if (!identifier || !password || !courseId) return res.status(400).json({ error: 'Login and course are required' });

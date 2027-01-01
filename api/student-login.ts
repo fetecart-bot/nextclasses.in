@@ -1,3 +1,5 @@
+import mobileTuition from './_mobileTuition.js';
+import {loginIdentifier} from './_mobileIdentity.js';
 import passwordReset from './_passwordReset.js';
 import tuitionPromotion from './_tuitionPromotion.js';
 import crypto from 'node:crypto';
@@ -7,6 +9,7 @@ import { credentialsFor, recentCapturedPayments, paymentWithOrderNotes } from '.
 import { passwordHash, supabaseRequest, saveStudentAndEnrollment } from './_supabase.js';
 
 export default async function handler(req: any, res: any) {
+  if(req.method==='POST' && ['create-mobile-account','recover-mobile-account','request-contact-email','confirm-contact-email'].includes(req.body?.action))return mobileTuition(req,res);
   if(req.method==='POST' && req.body?.action==='promote-tuition-class')return tuitionPromotion(req,res);
   if (req.method === 'GET' && req.query?.admin === 'students') {
     res.setHeader('Cache-Control', 'private, no-store');
@@ -17,7 +20,7 @@ export default async function handler(req: any, res: any) {
       const students: any[] = [];
       for (let offset = 0; ; offset += 500) {
         const page = await supabaseRequest(`students?select=id,name,email,phone,username,active,account_kind,access_expires_at,tuition_board,tuition_state,created_at,enrollments(course_id,course_title)&order=created_at.desc,id.asc&limit=500&offset=${offset}`);
-        students.push(...(page || []));
+        students.push(...(page || []).map((student:any)=>({...student,email:student.email || ''})));
         if (!page || page.length < 500) break;
       }
       return res.status(200).json({students});
@@ -26,7 +29,7 @@ export default async function handler(req: any, res: any) {
   if (req.method === 'POST' && ['request-password-reset','reset-password'].includes(req.body?.action)) return passwordReset(req,res);
   if (req.method === 'GET' || ['request-code','verify-code'].includes(req.body?.action)) return tuitionTrial(req,res);
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  const identifier = String(req.body?.identifier || '').trim().toLowerCase();
+  const identifier = loginIdentifier(req.body?.identifier);
   const password = String(req.body?.password || '').trim();
   const requestedCourseId = String(req.body?.courseId || '').trim();
   if (!identifier || !password) return res.status(400).json({ error: 'Credentials required' });
@@ -54,7 +57,7 @@ export default async function handler(req: any, res: any) {
         const enrolledCourseIds = (enrollments || []).map((item: any) => item.course_id).filter(Boolean);
         if (enrolledCourseIds.length) {
           return res.status(200).json({ account: {
-            id: student.id, name: student.name, email: student.email,
+            id: student.id, name: student.name, email: student.email || '', mobileLogin: Boolean(student.mobile_login),
             tuitionLifetime: student.account_kind === 'tuition_lifetime',
             tuitionBoard: student.tuition_board || 'cbse', tuitionState: student.tuition_state || '',
             phone: student.phone || '', username: student.username,

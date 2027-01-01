@@ -83,10 +83,10 @@ export default function CourseModal({ course, onClose, onAddToCart, isCoursePage
         <div className="sticky top-0 z-10 px-4 sm:px-6 py-3.5 bg-neutral-950/95 backdrop-blur-md border-b border-neutral-800 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-orange-500/10 text-orange-400 border border-orange-500/30">
-              {course.format}
+              {translateUI(course.format)}
             </span>
             <span className="text-xs text-neutral-400 font-medium hidden sm:inline">
-              • {course.language}
+              • {translateUI(course.language)}
             </span>
             <span className="text-xs text-emerald-400 font-medium hidden md:inline">
               • {courseVideos.length ? `${courseVideos.length} Free Preview Videos` : 'Foundation study & AI support'}
@@ -170,7 +170,7 @@ export default function CourseModal({ course, onClose, onAddToCart, isCoursePage
                 {course.badge && (
                   <div className="absolute top-3 left-3">
                     <span className="px-3 py-1 rounded-md bg-neutral-950/90 backdrop-blur-md text-amber-300 text-xs font-bold border border-amber-500/30 shadow-md">
-                      {course.badge}
+                      {translateUI(course.badge)}
                     </span>
                   </div>
                 )}
@@ -190,14 +190,14 @@ export default function CourseModal({ course, onClose, onAddToCart, isCoursePage
                 <span className="text-neutral-500 block">{translateUI("Total Duration")}</span>
                 <span className="font-semibold text-white mt-0.5 flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-amber-400" />
-                  {course.duration}
+                  {translateUI(course.duration)}
                 </span>
               </div>
               <div>
                 <span className="text-neutral-500 block">{translateUI("Delivery Medium")}</span>
                 <span className="font-semibold text-white mt-0.5 flex items-center gap-1">
                   <Globe className="w-3.5 h-3.5 text-blue-400" />
-                  {course.language}
+                  {translateUI(course.language)}
                 </span>
               </div>
               <div>
@@ -401,10 +401,10 @@ export default function CourseModal({ course, onClose, onAddToCart, isCoursePage
                         </span>
                         <div>
                           <span className="font-bold text-sm text-white block">
-                            {mod.title}
+                            {translateUI(mod.title)}
                           </span>
                           <span className="text-[11px] text-neutral-400">
-                            {mod.lessons.length}{translateUI("Lessons •")}{mod.duration}
+                            {mod.lessons.length}{translateUI("Lessons •")}{translateUI(mod.duration)}
                           </span>
                         </div>
                       </div>
@@ -422,7 +422,7 @@ export default function CourseModal({ course, onClose, onAddToCart, isCoursePage
                           {mod.lessons.map((lesson, idx) => (
                             <li key={idx} className="flex items-start gap-2.5 text-xs text-neutral-300">
                               <span className="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1.5 shrink-0" />
-                              <span>{lesson}</span>
+                              <span>{translateUI(lesson)}</span>
                             </li>
                           ))}
                         </ul>
@@ -443,7 +443,7 @@ export default function CourseModal({ course, onClose, onAddToCart, isCoursePage
                 {course.targetAudience.map((item, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                    <span>{item}</span>
+                    <span>{translateUI(item)}</span>
                   </li>
                 ))}
               </ul>

@@ -3341,7 +3341,7 @@ export default function CatalogAdminModal({
                       const term = studentSearchTerm.toLowerCase();
                       return (
                         student.name.toLowerCase().includes(term) ||
-                        student.email.toLowerCase().includes(term) ||
+                        (student.email || '').toLowerCase().includes(term) ||
                         student.phone.includes(term) ||
                         student.username.toLowerCase().includes(term) ||
                         student.courseTitle.toLowerCase().includes(term)

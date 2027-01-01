@@ -42,12 +42,12 @@ export default function WhyNextClass() {
                       <Icon className="w-6 h-6" />
                     </div>
                     <span className="px-2.5 py-0.5 rounded-full bg-neutral-800 text-neutral-300 text-[11px] font-semibold">
-                      {pillar.highlight}
+                      {translateUI(pillar.highlight)}
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-white tracking-tight">{pillar.title}</h3>
-                  <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">{pillar.description}</p>
+                  <h3 className="text-lg font-bold text-white tracking-tight">{translateUI(pillar.title)}</h3>
+                  <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">{translateUI(pillar.description)}</p>
                 </div>
 
                 <div className="pt-4 border-t border-neutral-800/60 flex items-center gap-2 text-xs text-emerald-400 font-medium">

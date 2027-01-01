@@ -72,7 +72,7 @@ export default function StudentAppPage() {
       <h1 className="text-2xl font-bold text-center">{translateUI("Welcome to NextClasses")}</h1>
       {!recovering && <><p className="mt-3 text-neutral-400 text-center">{translateUI("Sign in to access your assigned courses and AI mentor.")}</p>
       <form onSubmit={signIn} className="mt-7 space-y-4">
-        <label className="block">{translateUI("Username or email")}<input required autoComplete="username" value={identifier} onChange={event => setIdentifier(event.target.value)} className="mt-2 w-full rounded-xl bg-neutral-950 border border-neutral-700 p-3" /></label>
+        <label className="block">{translateUI("Mobile number, username or email")}<input required autoComplete="username" value={identifier} onChange={event => setIdentifier(event.target.value)} className="mt-2 w-full rounded-xl bg-neutral-950 border border-neutral-700 p-3" /></label>
         <PasswordField label={translateUI("Password")} value={password} onChange={setPassword} autoComplete="current-password"/>
         {error && <p role="alert" className="text-orange-300">{error}</p>}
         <button disabled={busy} className="w-full rounded-xl bg-orange-500 text-black font-bold p-3 disabled:opacity-50">{translateUI(busy ? 'Signing in…' : 'Sign in')}</button>

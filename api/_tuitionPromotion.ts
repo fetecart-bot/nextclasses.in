@@ -1,8 +1,9 @@
+import {loginIdentifier} from './_mobileIdentity.js';
 import { passwordHash, supabaseRequest } from './_supabase.js';
 export default async function tuitionPromotion(req:any,res:any) {
  res.setHeader('Cache-Control','no-store');
  if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});
- const identifier=String(req.body?.identifier || '').trim().toLowerCase(),password=String(req.body?.password || '');
+ const identifier=loginIdentifier(req.body?.identifier),password=String(req.body?.password || '');
  const grade=Number(req.body?.grade);
  if(!identifier || !password || !Number.isInteger(grade) || grade<5 || grade>12 || req.body?.promotionConfirmed!==true)return res.status(400).json({error:'Sign in, choose your higher class and confirm you have been promoted.'});
  try {

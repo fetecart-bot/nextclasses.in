@@ -14,3 +14,6 @@ html, body, #root {
 @media (max-width: 640px) {
   .razorpay-container iframe { width: 100vw !important; }
 }
+
+/* Keep phone form fields clear of the sticky website-language/header bars. */
+html { scroll-padding-top: 160px; }

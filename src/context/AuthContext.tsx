@@ -33,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (saved) {
         const parsed = JSON.parse(saved);
         // Only restore student sessions that are verified registered accounts with a password/username
-        if (parsed && parsed.email && (parsed.username || isRegisteredStudent(parsed))) {
+        if (parsed && (parsed.username || (parsed.email && isRegisteredStudent(parsed)))) {
           if (!parsed.gender) {
             parsed.gender = detectStudentGender(parsed.name);
           }
@@ -150,7 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       id: verified.id,
       tuitionLifetime: verified.tuitionLifetime, tuitionBoard: verified.tuitionBoard, tuitionState: verified.tuitionState,
       name: verified.name,
-      email: verified.email,
+      email: verified.email || '', mobileLogin: verified.mobileLogin,
       phone: verified.phone,
       gender: detectedGender,
       username: verified.username,
@@ -170,7 +170,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setUser(authenticatedUser);
     authenticatedUser.enrolledCourseIds.forEach((courseId) => saveOfflineCoursePack(courseId));
-    setJustLoggedInUser(authenticatedUser);
+    // Mobile-first parents go straight to lessons, without the legacy welcome-chat overlay.
+    setJustLoggedInUser(verified.mobileLogin ? null : authenticatedUser);
     setIsAuthModalOpen(false);
     return { success: true, user: authenticatedUser };
   };

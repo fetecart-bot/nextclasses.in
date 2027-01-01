@@ -1,8 +1,9 @@
+import {loginIdentifier} from './_mobileIdentity.js';
 import { tuitionAccessRequired } from './_trialPolicy.js';
 import { passwordHash, supabaseRequest } from './_supabase.js';
 
 export async function requireStudentCourse(req: any, res: any, kind: 'question' | 'speech' | 'transcription' = 'question') {
-  const identifier = String(req.body?.identifier || '').trim().toLowerCase().slice(0, 200);
+  const identifier = loginIdentifier(req.body?.identifier).slice(0, 200);
   const password = String(req.body?.password || '');
   const courseId = String(req.body?.courseId || '').trim().slice(0, 200);
   if (courseId === 'course-international-yoga') { res.status(403).json({error:'Yoga is instructor-led. Open your yoga portal for classes and materials.'}); return null; }
